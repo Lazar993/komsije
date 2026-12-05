@@ -111,6 +111,45 @@
             </div>
         </section>
 
+        <section class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:py-20" aria-labelledby="app-preview-title">
+            <div class="max-w-3xl">
+                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--komsije-primary)]">
+                    {{ __('Pogledajte aplikaciju') }}
+                </p>
+                <h2 id="app-preview-title" class="mt-4 text-3xl font-semibold tracking-tight text-[var(--komsije-dark)] sm:text-4xl">
+                    {{ __('Komšije na svakom ekranu') }}
+                </h2>
+                <p class="mt-4 text-lg leading-relaxed text-slate-600">
+                    {{ __('Isti pregledan prostor za vašu zgradu, na računaru i telefonu. U podešavanjima profila možete izabrati svetlu ili tamnu temu.') }}
+                </p>
+            </div>
+
+            <div class="mt-8 grid gap-6 lg:grid-cols-2 sm:mt-12">
+                @foreach ([
+                    ['light', __('Svetla tema'), __('Sveže i pregledno'), __('Prikaz aplikacije na računaru u svetloj temi'), __('Prikaz aplikacije na telefonu u svetloj temi')],
+                    ['dark', __('Tamna tema'), __('Prijatno i u tamnijem okruženju'), __('Prikaz aplikacije na računaru u tamnoj temi'), __('Prikaz aplikacije na telefonu u tamnoj temi')],
+                ] as [$theme, $title, $description, $desktopAlt, $mobileAlt])
+                    <article class="komsije-surface overflow-hidden rounded-[2rem] p-4 sm:p-6">
+                        <div class="flex items-center justify-between gap-4 px-1 pb-5">
+                            <div>
+                                <h3 class="text-xl font-semibold text-[var(--komsije-dark)]">{{ $title }}</h3>
+                                <p class="mt-1 text-sm text-slate-600">{{ $description }}</p>
+                            </div>
+                            <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[var(--komsije-primary)]">{{ __('Računar + telefon') }}</span>
+                        </div>
+                        <img src="{{ asset('images/presentation/desktop-'.$theme.'.webp') }}" alt="{{ $desktopAlt }}" width="1440" height="713" loading="lazy" decoding="async" class="w-full rounded-xl border border-slate-200 shadow-sm">
+                        <div class="mt-4 flex items-center justify-center gap-5 rounded-2xl bg-slate-50 p-4 sm:gap-8">
+                            <img src="{{ asset('images/presentation/mobile-'.$theme.'.webp') }}?v=2" alt="{{ $mobileAlt }}" width="450" height="983" loading="lazy" decoding="async" class="w-28 shrink-0 rounded-2xl border-4 border-slate-800 shadow-lg sm:w-36">
+                            <div class="max-w-[13rem]">
+                                <p class="text-sm font-semibold text-[var(--komsije-dark)]">{{ __('Uvek pri ruci') }}</p>
+                                <p class="mt-2 text-sm leading-6 text-slate-600">{{ __('Prijave, obaveštenja i komšijska tabla dostupni su i na telefonu.') }}</p>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+
         {{-- ===================== PROBLEMS ===================== --}}
         <section class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:py-20">
             <div class="max-w-2xl">

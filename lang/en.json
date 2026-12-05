@@ -799,5 +799,18 @@
     "Updated At": "Updated At",
     "Super Admin": "Super Admin",
     "Building roles": "Building roles",
-    "Real-time alerts on the user's devices.": "Real-time alerts on the user's devices."
+    "Real-time alerts on the user's devices.": "Real-time alerts on the user's devices.",
+    "Pogledajte aplikaciju": "See the app",
+    "Komšije na svakom ekranu": "Komšije on every screen",
+    "Isti pregledan prostor za vašu zgradu, na računaru i telefonu. U podešavanjima profila možete izabrati svetlu ili tamnu temu.": "The same clear overview of your building, on desktop and mobile. Choose a light or dark theme in your profile settings.",
+    "Svetla tema": "Light theme",
+    "Sveže i pregledno": "Fresh and easy to navigate",
+    "Prikaz aplikacije na računaru u svetloj temi": "Desktop view of the app in light theme",
+    "Prikaz aplikacije na telefonu u svetloj temi": "Mobile view of the app in light theme",
+    "Prijatno i u tamnijem okruženju": "Comfortable in darker surroundings",
+    "Prikaz aplikacije na računaru u tamnoj temi": "Desktop view of the app in dark theme",
+    "Prikaz aplikacije na telefonu u tamnoj temi": "Mobile view of the app in dark theme",
+    "Računar + telefon": "Desktop + mobile",
+    "Uvek pri ruci": "Always at hand",
+    "Prijave, obaveštenja i komšijska tabla dostupni su i na telefonu.": "Reports, announcements and the neighbor board are also available on your phone."
 }

@@ -873,5 +873,18 @@
     "The end date must be the same as or after the start date.": "Krajnji datum mora biti isti ili posle početnog datuma.",
     "You are not authorized to export this building.": "Nemate ovlašćenje za izvoz ove zgrade.",
     "The selected building could not be found.": "Izabrana zgrada nije pronađena.",
-    "The financial report could not be generated.": "Finansijski izveštaj nije moguće generisati."
+    "The financial report could not be generated.": "Finansijski izveštaj nije moguće generisati.",
+    "Pogledajte aplikaciju": "Pogledajte aplikaciju",
+    "Komšije na svakom ekranu": "Komšije na svakom ekranu",
+    "Isti pregledan prostor za vašu zgradu, na računaru i telefonu. U podešavanjima profila možete izabrati svetlu ili tamnu temu.": "Isti pregledan prostor za vašu zgradu, na računaru i telefonu. U podešavanjima profila možete izabrati svetlu ili tamnu temu.",
+    "Svetla tema": "Svetla tema",
+    "Sveže i pregledno": "Sveže i pregledno",
+    "Prikaz aplikacije na računaru u svetloj temi": "Prikaz aplikacije na računaru u svetloj temi",
+    "Prikaz aplikacije na telefonu u svetloj temi": "Prikaz aplikacije na telefonu u svetloj temi",
+    "Prijatno i u tamnijem okruženju": "Prijatno i u tamnijem okruženju",
+    "Prikaz aplikacije na računaru u tamnoj temi": "Prikaz aplikacije na računaru u tamnoj temi",
+    "Prikaz aplikacije na telefonu u tamnoj temi": "Prikaz aplikacije na telefonu u tamnoj temi",
+    "Računar + telefon": "Računar + telefon",
+    "Uvek pri ruci": "Uvek pri ruci",
+    "Prijave, obaveštenja i komšijska tabla dostupni su i na telefonu.": "Prijave, obaveštenja i komšijska tabla dostupni su i na telefonu."
 }
