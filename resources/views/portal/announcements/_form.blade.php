@@ -33,6 +33,16 @@
         @error('content')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
     </div>
 
+    @unless ($editing)
+        <div>
+            <label for="images" class="mb-2 block text-sm font-medium text-slate-700">{{ __('Images') }}</label>
+            <input id="images" name="images[]" type="file" multiple accept="image/*" class="w-full rounded-2xl border border-dashed border-[var(--komsije-border)] bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            @error('images')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+            @error('images.*')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+            <p class="mt-2 text-sm text-slate-500">{{ __('Upload up to 10 images (JPEG, PNG, GIF or WebP, max 10 MB per image).') }}</p>
+        </div>
+    @endunless
+
     <div data-links-wrapper>
         <div class="mb-2 flex items-center justify-between gap-3">
             <label class="block text-sm font-medium text-slate-700">{{ __('Links (optional)') }}</label>

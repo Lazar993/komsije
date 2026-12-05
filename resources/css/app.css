@@ -14,6 +14,33 @@
     navigation: auto;
 }
 
+html:not([data-theme='dark']) [data-announcement-row='regular']:hover {
+    background-color: #eff6ff;
+}
+
+html:not([data-theme='dark']) [data-announcement-row='important']:hover {
+    background-color: #fef3c7;
+}
+
+html:not([data-theme='dark']) [data-announcement-row]:hover :is(.text-slate-400, .text-slate-500) {
+    color: #475569;
+}
+
+[data-ticket-results] [data-ticket-card]:hover {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+[data-ticket-results] [data-ticket-card]:hover .text-slate-400 {
+    color: #475569;
+}
+
+.komsije-input[data-visibility-option]:has(input:checked) {
+    background-color: #eff6ff;
+    border-color: var(--komsije-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
 html[data-theme='dark'] {
     color-scheme: dark;
     --komsije-background: #111719;
@@ -37,6 +64,12 @@ html[data-theme='dark'] .komsije-input {
     color: #e6eeee;
 }
 
+html[data-theme='dark'] .komsije-input[data-visibility-option]:has(input:checked) {
+    background-color: #263b51;
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.25);
+}
+
 html[data-theme='dark'] :is(.bg-white, [class~='bg-white/60'], [class~='bg-white/70'], [class~='bg-white/80'], [class~='bg-white/85'], [class~='bg-white/90'], .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-blue-50, [class~='bg-blue-50/40'], [class~='supports-[backdrop-filter]:bg-white/85']) {
     background-color: #29383a;
 }
@@ -51,6 +84,27 @@ html[data-theme='dark'] :is(.text-slate-950, .text-slate-900, .text-slate-800, .
 
 html[data-theme='dark'] :is([class~='bg-amber-50'], [class*='bg-amber-50/'], [class~='bg-amber-100'], [class*='bg-amber-100/'], [class~='bg-amber-200'], [class*='bg-amber-200/'], [class~='bg-yellow-50'], [class*='bg-yellow-50/'], [class~='bg-yellow-100'], [class*='bg-yellow-100/'], [class~='bg-orange-50'], [class*='bg-orange-50/'], [class~='bg-orange-100'], [class*='bg-orange-100/']) {
     background-color: #493b25;
+}
+
+html[data-theme='dark'] [data-announcement-row='regular']:hover {
+    background-color: #34494c;
+}
+
+html[data-theme='dark'] [data-announcement-row='important']:hover {
+    background-color: #5b492e;
+}
+
+html[data-theme='dark'] [data-announcement-row] .text-slate-400 {
+    color: #b9c9c9;
+}
+
+html[data-theme='dark'] [data-ticket-results] [data-ticket-card]:hover {
+    background-color: #34494c;
+    border-color: #6684bd;
+}
+
+html[data-theme='dark'] [data-ticket-results] [data-ticket-card] .text-slate-400 {
+    color: #b9c9c9;
 }
 
 html[data-theme='dark'] :is([class~='bg-emerald-50'], [class*='bg-emerald-50/'], [class~='bg-emerald-100'], [class*='bg-emerald-100/'], [class~='bg-emerald-200'], [class*='bg-emerald-200/'], [class~='bg-green-50'], [class*='bg-green-50/'], [class~='bg-green-100'], [class*='bg-green-100/'], [class~='bg-teal-50'], [class*='bg-teal-50/'], [class~='bg-teal-100'], [class*='bg-teal-100/']) {
@@ -729,6 +783,7 @@ html[data-theme='dark'] :is(.border-slate-200, .border-slate-300) {
     .card-deck__counter {
         display: none;
     }
+
 }
 
 @media (max-width: 767px) {

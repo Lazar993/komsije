@@ -21,6 +21,8 @@ final class StoreAnnouncementRequest extends FormRequest
         return [
             'building_id' => ['required', 'integer'],
             'content' => ['required', 'string', 'max:10000'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['file', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240'],
             'is_important' => ['nullable', 'boolean'],
             'link_url' => ['nullable', 'url', 'max:2048'],
             'links' => ['nullable', 'array', 'max:20'],

@@ -25,8 +25,7 @@ final class AnnouncementController extends PortalController
     public function __construct(
         private readonly AnnouncementService $announcementService,
         private readonly TenantContext $tenantContext,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -90,6 +89,7 @@ final class AnnouncementController extends PortalController
         $payload = array_merge($data, [
             'building_id' => $building->getKey(),
             'attachments' => $request->file('attachments', []),
+            'images' => $request->file('images', []),
         ]);
 
         $announcement = $this->announcementService->create($building, $request->user(), $payload);
@@ -220,7 +220,13 @@ final class AnnouncementController extends PortalController
 
     private function supportsInlinePreview(AnnouncementAttachment $attachment): bool
     {
-        return strtolower((string) $attachment->mime_type) === 'application/pdf';
+        return in_array(strtolower((string) $attachment->mime_type), [
+            'application/pdf',
+            'image/gif',
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ], true);
     }
 
     private function downloadNameFor(AnnouncementAttachment $attachment): string

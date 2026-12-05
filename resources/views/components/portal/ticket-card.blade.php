@@ -19,9 +19,9 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" class="{{ $wrapperClasses }}">
+    <a href="{{ $href }}" data-ticket-card class="{{ $wrapperClasses }}">
 @else
-    <div class="{{ $wrapperClasses }}">
+    <div data-ticket-card class="{{ $wrapperClasses }}">
 @endif
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0 flex-1">

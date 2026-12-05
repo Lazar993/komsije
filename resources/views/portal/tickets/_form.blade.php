@@ -33,18 +33,12 @@
             <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ __('Visibility') }}">
                 @foreach (($visibilities ?? App\Enums\TicketVisibility::cases()) as $visibility)
                     @php
-                        $isPrivate = $visibility === App\Enums\TicketVisibility::Private;
                         $isSelected = $selectedVisibility === $visibility->value;
                     @endphp
-                    <label class="komsije-input flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition {{ $isSelected ? 'border-[var(--komsije-primary)] ring-2 ring-blue-100' : '' }}" data-visibility-option="{{ $visibility->value }}">
+                    <label class="komsije-input flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition" data-visibility-option="{{ $visibility->value }}">
                         <input type="radio" name="visibility" value="{{ $visibility->value }}" class="mt-1 h-4 w-4" @checked($isSelected) data-ticket-visibility-input>
                         <span class="min-w-0">
-                            <span class="flex items-center gap-2">
-                                <span class="text-sm font-semibold text-slate-900">{{ $visibility->label() }}</span>
-                                @if ($isPrivate)
-                                    <span class="rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">{{ __('Default') }}</span>
-                                @endif
-                            </span>
+                            <span class="text-sm font-semibold text-slate-900">{{ $visibility->label() }}</span>
                             <span class="mt-2 block text-xs leading-5 text-slate-500">{{ $visibility->description() }}</span>
                         </span>
                     </label>

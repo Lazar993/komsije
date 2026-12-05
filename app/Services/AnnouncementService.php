@@ -13,19 +13,20 @@ use App\Models\Building;
 use App\Models\User;
 use App\Repositories\Contracts\AnnouncementRepositoryInterface;
 use App\Support\Cache\CacheKey;
+use App\Support\Images\ImageResizer;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 final class AnnouncementService
 {
-    public function __construct(private readonly AnnouncementRepositoryInterface $announcements)
-    {
-    }
+    public function __construct(
+        private readonly AnnouncementRepositoryInterface $announcements,
+        private readonly ImageResizer $imageResizer,
+    ) {}
 
     /**
      * @return Collection<int, stdClass>
@@ -46,7 +47,7 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(Building $building, User $author, array $data): Announcement
     {
@@ -70,6 +71,7 @@ final class AnnouncementService
             ]);
 
             $this->storeAttachments($announcement, $author, $data['attachments'] ?? []);
+            $this->storeImages($announcement, $author, $data['images'] ?? []);
 
             $announcement->load('author', 'attachments')->loadCount('reads');
 
@@ -84,7 +86,7 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Announcement $announcement, array $data, ?User $actor = null): Announcement
     {
@@ -159,7 +161,7 @@ final class AnnouncementService
     }
 
     /**
-     * @param list<array<string, mixed>> $announcements
+     * @param  list<array<string, mixed>>  $announcements
      * @return Collection<int, stdClass>
      */
     private function hydrateAnnouncements(array $announcements): Collection
@@ -184,7 +186,7 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<int, mixed> $files
+     * @param  array<int, mixed>  $files
      */
     private function storeAttachments(Announcement $announcement, ?User $uploader, array $files): void
     {
@@ -215,7 +217,39 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<int, int|string> $ids
+     * @param  array<int, mixed>  $files
+     */
+    private function storeImages(Announcement $announcement, User $uploader, array $files): void
+    {
+        $disk = 'local';
+        $directory = "announcements/{$announcement->getKey()}";
+
+        foreach ($files as $file) {
+            if (! $file instanceof UploadedFile || ! $file->isValid()) {
+                continue;
+            }
+
+            $image = $this->imageResizer->resize($file);
+            $path = $image->store($directory, $disk);
+
+            if (! is_string($path) || $path === '') {
+                continue;
+            }
+
+            AnnouncementAttachment::query()->create([
+                'announcement_id' => $announcement->getKey(),
+                'uploaded_by' => $uploader->getKey(),
+                'disk' => $disk,
+                'path' => $path,
+                'original_name' => $file->getClientOriginalName(),
+                'mime_type' => $image->getMimeType(),
+                'size' => (int) $image->getSize(),
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<int, int|string>  $ids
      */
     private function removeAttachments(Announcement $announcement, array $ids): void
     {
@@ -237,8 +271,8 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param array<int, mixed>|null $existingLinks
+     * @param  array<string, mixed>  $data
+     * @param  array<int, mixed>|null  $existingLinks
      * @return array<int, string>
      */
     private function resolveLinksFromPayload(array $data, ?array $existingLinks, ?string $existingLegacyLink): array
@@ -253,7 +287,7 @@ final class AnnouncementService
     }
 
     /**
-     * @param array<int, mixed> $links
+     * @param  array<int, mixed>  $links
      * @return array<int, string>
      */
     private function normalizeLinks(array $links, ?string $legacyLink): array

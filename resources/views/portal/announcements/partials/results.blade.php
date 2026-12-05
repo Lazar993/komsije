@@ -18,7 +18,7 @@
                         ? 'bg-amber-400'
                         : ($unread ? 'bg-[var(--komsije-primary)]' : 'bg-transparent');
                 @endphp
-                <li class="group relative transition first:rounded-t-[1.4rem] last:rounded-b-[1.4rem] {{ $rowBg }}">
+                <li data-announcement-row="{{ $important ? 'important' : 'regular' }}" class="group relative transition first:rounded-t-[1.4rem] last:rounded-b-[1.4rem] {{ $rowBg }}">
                     <span aria-hidden="true" class="absolute inset-y-0 left-0 z-[1] w-1 group-first:rounded-tl-[1.4rem] group-last:rounded-bl-[1.4rem] {{ $accent }}"></span>
 
                     <div class="relative flex items-start gap-4 px-5 py-4 pl-6 sm:px-6 sm:pl-7">

@@ -6,12 +6,15 @@ namespace Tests\Feature;
 
 use App\Enums\BuildingRole;
 use App\Models\Announcement;
+use App\Models\AnnouncementAttachment;
 use App\Models\Building;
 use App\Models\User;
 use App\Notifications\AnnouncementCreatedNotification;
 use App\Notifications\AnnouncementPublishedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortalAnnouncementCreationTest extends TestCase
@@ -83,5 +86,48 @@ class PortalAnnouncementCreationTest extends TestCase
         Notification::assertSentTo($manager, AnnouncementCreatedNotification::class);
         Notification::assertNotSentTo($tenant, AnnouncementCreatedNotification::class);
         Notification::assertNotSentTo($tenant, AnnouncementPublishedNotification::class);
+    }
+
+    public function test_manager_can_upload_images_when_creating_an_announcement(): void
+    {
+        Notification::fake();
+        Storage::fake('local');
+
+        $manager = User::factory()->create();
+        $building = Building::factory()->create();
+        $building->users()->attach($manager, ['role' => BuildingRole::PropertyManager->value]);
+
+        $this->actingAs($manager)
+            ->withSession(['current_building_id' => $building->getKey()])
+            ->post(route('portal.announcements.store'), [
+                'building_id' => $building->getKey(),
+                'title' => 'Entrance renovation',
+                'content' => 'The entrance will be renovated next week.',
+                'images' => [UploadedFile::fake()->image('entrance.png')],
+            ])
+            ->assertRedirect();
+
+        $announcement = Announcement::query()
+            ->where('building_id', $building->getKey())
+            ->where('title', 'Entrance renovation')
+            ->firstOrFail();
+        $attachment = AnnouncementAttachment::query()
+            ->where('announcement_id', $announcement->getKey())
+            ->firstOrFail();
+
+        $this->assertSame('image/png', $attachment->mime_type);
+        $this->assertSame($manager->getKey(), $attachment->uploaded_by);
+        Storage::disk('local')->assertExists($attachment->path);
+
+        $this->actingAs($manager)
+            ->withSession(['current_building_id' => $building->getKey()])
+            ->get(route('portal.announcements.show', $announcement))
+            ->assertOk()
+            ->assertSee('entrance.png');
+
+        $imageResponse = $this->get(route('portal.announcements.attachments.download', [$announcement, $attachment]));
+
+        $imageResponse->assertOk();
+        $this->assertStringStartsWith('inline;', (string) $imageResponse->headers->get('Content-Disposition'));
     }
 }

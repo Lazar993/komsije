@@ -56,11 +56,35 @@
                 </div>
             @endif
 
-            @if ($announcement->attachments->isNotEmpty())
+            @php
+                $imageAttachments = $announcement->attachments->filter(fn ($attachment) => str_starts_with((string) ($attachment->mime_type ?? ''), 'image/'))->values();
+                $documentAttachments = $announcement->attachments->reject(fn ($attachment) => str_starts_with((string) ($attachment->mime_type ?? ''), 'image/'))->values();
+                $announcementGalleryId = 'announcement-' . $announcement->getKey() . '-images';
+            @endphp
+
+            @if ($imageAttachments->isNotEmpty())
+                <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" data-lightbox-gallery="{{ $announcementGalleryId }}">
+                    @foreach ($imageAttachments as $attachment)
+                        @php $imageUrl = route('portal.announcements.attachments.download', [$announcement, $attachment]); @endphp
+                        <button
+                            type="button"
+                            class="group relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                            data-lightbox-trigger="{{ $announcementGalleryId }}"
+                            data-lightbox-src="{{ $imageUrl }}"
+                            data-lightbox-alt="{{ $attachment->original_name }}"
+                            aria-label="{{ __('Open image :name', ['name' => $attachment->original_name]) }}"
+                        >
+                            <img src="{{ $imageUrl }}" alt="{{ $attachment->original_name }}" loading="lazy" class="h-full w-full object-cover transition group-hover:scale-[1.02]">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($documentAttachments->isNotEmpty())
                 <div class="mt-6 rounded-[1.5rem] border border-slate-200 bg-white p-6">
                     <h2 class="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">{{ __('Prilozi') }}</h2>
                     <ul class="mt-4 divide-y divide-slate-100">
-                        @foreach ($announcement->attachments as $attachment)
+                        @foreach ($documentAttachments as $attachment)
                             @php
                                 $isPdf = ($attachment->mime_type ?? '') === 'application/pdf';
                                 $previewUrl = route('portal.announcements.attachments.download', [$announcement, $attachment]);
