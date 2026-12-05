@@ -71,7 +71,7 @@
             @enderror
 
             <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--komsije-primary)] px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-700 sm:w-auto">
-                <x-filament::loading-indicator class="hidden h-4 w-4 animate-spin" data-submit-loader />
+                <span class="komsije-loading-indicator hidden h-4 w-4 animate-spin" data-submit-loader aria-hidden="true"></span>
                 <span data-submit-label>{{ __('Submit vote') }}</span>
             </button>
         </form>
