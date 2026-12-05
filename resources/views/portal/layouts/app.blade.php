@@ -4,6 +4,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>@yield('title', 'Komšije')</title>
+        <script>
+            try {
+                if (localStorage.getItem('komsije-theme') === 'dark') {
+                    document.documentElement.dataset.theme = 'dark';
+                }
+            } catch (error) {}
+        </script>
         @include('partials.pwa-head')
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />

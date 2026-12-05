@@ -13,6 +13,7 @@ import { initPushNotifications, enablePush, disablePush, getPushStatus } from '.
 window.komsijePush = { enablePush, disablePush, getPushStatus };
 
 document.addEventListener('DOMContentLoaded', async () => {
+    setupThemeSwitch();
     setupSubmitLoading();
     setupGlobalMicroInteractions();
     applyStandaloneMode();
@@ -37,6 +38,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         initPushNotifications();
     }, { delay: 120 });
 });
+
+function setupThemeSwitch() {
+    const switchInput = document.querySelector('[data-theme-switch]');
+
+    if (!(switchInput instanceof HTMLInputElement)) {
+        return;
+    }
+
+    switchInput.checked = document.documentElement.dataset.theme === 'dark';
+    switchInput.addEventListener('change', () => {
+        const theme = switchInput.checked ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+
+        try {
+            localStorage.setItem('komsije-theme', theme);
+        } catch (error) { }
+    });
+}
 
 function setupSubmitLoading() {
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {

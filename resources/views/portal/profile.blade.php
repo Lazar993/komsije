@@ -197,6 +197,11 @@
                     </div>
                 </div>
 
+                <label class="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--komsije-border)] bg-slate-50 p-4">
+                    <span class="text-sm font-medium text-slate-700">{{ __('Tamna tema') }}</span>
+                    <input type="checkbox" role="switch" data-theme-switch class="komsije-theme-switch shrink-0">
+                </label>
+
                 <form method="POST" action="{{ route('portal.profile.update') }}" enctype="multipart/form-data" class="mt-5 space-y-4" data-submit-loading>
                     @csrf
                     @method('PUT')

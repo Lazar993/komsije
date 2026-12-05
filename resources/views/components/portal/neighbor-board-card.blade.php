@@ -31,17 +31,17 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" class="{{ $wrapperClasses }}">
+    <a href="{{ $href }}" data-neighbor-board-card class="{{ $wrapperClasses }}">
 @else
-    <div class="{{ $wrapperClasses }}">
+    <div data-neighbor-board-card class="{{ $wrapperClasses }}">
 @endif
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold {{ $categoryPillClasses }}">{{ $post->category?->label() ?? '-' }}</span>
-                <x-portal.badge :label="$statusLabel" :tone="$statusTone" />
+                <span data-neighbor-board-category class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold {{ $categoryPillClasses }}">{{ $post->category?->label() ?? '-' }}</span>
+                <x-portal.badge data-neighbor-board-badge :label="$statusLabel" :tone="$statusTone" />
                 @if ($post->is_pinned)
-                    <x-portal.badge :label="__('Zakačeno')" tone="warning" />
+                    <x-portal.badge data-neighbor-board-badge :label="__('Zakačeno')" tone="warning" />
                 @endif
                 <span class="text-xs font-medium text-slate-400">{{ $post->created_at->diffForHumans() }}</span>
             </div>

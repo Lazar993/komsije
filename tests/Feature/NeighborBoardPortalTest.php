@@ -40,6 +40,27 @@ class NeighborBoardPortalTest extends TestCase
         }
     }
 
+    public function test_neighbor_board_index_marks_elements_for_theme_styling(): void
+    {
+        $tenant = User::factory()->create();
+        $building = Building::factory()->create();
+        $building->users()->attach($tenant, ['role' => BuildingRole::Tenant->value]);
+        NeighborBoardPost::factory()->create([
+            'building_id' => $building->getKey(),
+            'author_id' => $tenant->getKey(),
+        ]);
+
+        $this->actingAs($tenant)
+            ->withSession(['current_building_id' => $building->getKey()])
+            ->get(route('portal.neighbor-board.index'))
+            ->assertOk()
+            ->assertSee('data-neighbor-board-page', false)
+            ->assertSee('data-neighbor-board-hero', false)
+            ->assertSee('data-neighbor-board-card', false)
+            ->assertSee('data-neighbor-board-category', false)
+            ->assertSee('data-neighbor-board-badge', false);
+    }
+
     public function test_tenant_can_create_neighbor_board_post(): void
     {
         $tenant = User::factory()->create();

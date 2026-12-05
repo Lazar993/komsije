@@ -7,10 +7,10 @@
         $selectedCategory = (string) request('category', '');
     @endphp
 
-    <section class="komsije-surface rounded-[2rem] p-6 sm:p-8">
-        <div class="relative overflow-hidden rounded-[1.75rem] border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-emerald-50 px-5 py-6 sm:px-7">
-            <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-200/40 blur-2xl"></div>
-            <div class="pointer-events-none absolute -bottom-10 left-10 h-24 w-24 rounded-full bg-emerald-200/45 blur-2xl"></div>
+    <section class="komsije-surface rounded-[2rem] p-6 sm:p-8" data-neighbor-board-page>
+        <div data-neighbor-board-hero class="relative overflow-hidden rounded-[1.75rem] border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-emerald-50 px-5 py-6 sm:px-7">
+            <div data-neighbor-board-decoration class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-200/40 blur-2xl"></div>
+            <div data-neighbor-board-decoration class="pointer-events-none absolute -bottom-10 left-10 h-24 w-24 rounded-full bg-emerald-200/45 blur-2xl"></div>
 
             <div class="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>

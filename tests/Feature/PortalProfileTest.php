@@ -27,6 +27,15 @@ class PortalProfileTest extends TestCase
             ->assertSee('animate-spin', false);
     }
 
+    public function test_profile_includes_theme_switch(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('portal.profile.show'))
+            ->assertOk()
+            ->assertSee('data-theme-switch', false)
+            ->assertSee('role="switch"', false);
+    }
+
     public function test_user_can_upload_profile_image_from_portal(): void
     {
         Storage::fake('public');
