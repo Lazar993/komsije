@@ -6,7 +6,7 @@
         <title>{{ __('Pridružite se zgradi') }} | Komšije</title>
         @include('partials.pwa-head')
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-        <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|manrope:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|manrope:400,500,600,700|inter:400,500,600,700&display=swap" rel="stylesheet" />
         @vite('resources/css/app.css')
     </head>
     <body class="min-h-screen bg-[radial-gradient(circle_at_top_left,#fef3c7_0%,#f8fafc_35%,#e0f2fe_100%)] text-slate-900 antialiased">

@@ -1,4 +1,3 @@
-@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -208,11 +207,11 @@ html[data-theme='dark'] :is(.border-slate-200, .border-slate-300) {
     }
 
     body.komsije-page-enter {
-        animation: komsije-page-enter 0.32s cubic-bezier(0.22, 0.78, 0.2, 1) both;
+        animation: komsije-page-enter 0.16s cubic-bezier(0.22, 0.78, 0.2, 1) both;
     }
 
     body.komsije-page-exit {
-        animation: komsije-page-exit 0.14s ease-in both;
+        animation: komsije-page-exit 0.08s ease-in both;
     }
 
     ::view-transition-old(root) {

@@ -130,7 +130,7 @@ function setupGlobalMicroInteractions() {
     document.body.classList.add('komsije-page-enter');
     window.setTimeout(() => {
         document.body.classList.remove('komsije-page-enter');
-    }, 320);
+    }, 160);
 
     document.addEventListener('pointerdown', (event) => {
         if (!(event instanceof PointerEvent) || event.button !== 0 || !event.isPrimary) {
@@ -212,7 +212,7 @@ function setupGlobalMicroInteractions() {
 
             window.setTimeout(() => {
                 window.location.assign(url.toString());
-            }, 140);
+            }, 80);
         };
 
         // Register late so feature handlers can cancel links first.
