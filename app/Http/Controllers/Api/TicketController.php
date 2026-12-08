@@ -12,6 +12,7 @@ use App\Models\Ticket;
 use App\Repositories\Contracts\TicketRepositoryInterface;
 use App\Services\TicketService;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -21,8 +22,7 @@ final class TicketController extends Controller
         private readonly TicketRepositoryInterface $tickets,
         private readonly TicketService $ticketService,
         private readonly TenantContext $tenantContext,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -31,6 +31,7 @@ final class TicketController extends Controller
         return TicketResource::collection(
             $this->tickets->paginateForBuilding(
                 $this->tenantContext->buildingId(),
+                $request->user(),
                 $request->only(['status', 'priority', 'assigned_to']),
                 (int) $request->integer('per_page', 15),
             ),
@@ -60,7 +61,7 @@ final class TicketController extends Controller
         return new TicketResource($this->ticketService->update($ticket->load('building'), $request->user(), $request->validated()));
     }
 
-    public function toggleAffected(Request $request, Ticket $ticket, TicketService $service): \Illuminate\Http\JsonResponse
+    public function toggleAffected(Request $request, Ticket $ticket, TicketService $service): JsonResponse
     {
         abort_if($ticket->building_id !== $this->tenantContext->buildingId(), 404);
         $this->authorize('markAffected', $ticket);

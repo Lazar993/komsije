@@ -12,6 +12,7 @@ use App\Filament\Resources\Polls\Pages\ViewPoll;
 use App\Models\Building;
 use App\Models\Poll;
 use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use App\Services\PollReportPdfService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -67,7 +68,7 @@ class PollResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 TextInput::make('title')
                     ->label(__('Title'))

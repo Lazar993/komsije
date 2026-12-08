@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Buildings;
 
-use App\Filament\Resources\Buildings\RelationManagers\ApartmentsRelationManager;
-use App\Filament\Resources\Buildings\RelationManagers\AuditLogsRelationManager;
+use App\Enums\BuildingJoinRequestStatus;
+use App\Enums\BuildingStatus;
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\Buildings\Concerns\BuildingLifecycleActions;
 use App\Filament\Resources\Buildings\Pages\CreateBuilding;
 use App\Filament\Resources\Buildings\Pages\EditBuilding;
 use App\Filament\Resources\Buildings\Pages\ListBuildings;
 use App\Filament\Resources\Buildings\Pages\ViewBuilding;
-use App\Filament\Concerns\TranslatesFilamentLabels;
-use App\Enums\BuildingStatus;
+use App\Filament\Resources\Buildings\RelationManagers\ApartmentsRelationManager;
+use App\Filament\Resources\Buildings\RelationManagers\AuditLogsRelationManager;
 use App\Models\Building;
 use App\Models\User;
+use App\Services\BuildingAnalyticsService;
+use App\Services\BuildingHealthScoreService;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -31,6 +34,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
@@ -41,9 +45,9 @@ class BuildingResource extends Resource
 
     protected static ?string $model = Building::class;
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::BuildingOffice2;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::BuildingOffice2;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Portfolio';
+    protected static string|UnitEnum|null $navigationGroup = 'Portfolio';
 
     protected static ?string $navigationLabel = 'Buildings';
 
@@ -136,58 +140,58 @@ class BuildingResource extends Resource
                 TextEntry::make('health_score')
                     ->label(__('Health score'))
                     ->badge()
-                    ->state(fn (Building $record): string => app(\App\Services\BuildingHealthScoreService::class)->score($record)['score'] . ' / 100')
-                    ->color(fn (Building $record): string => app(\App\Services\BuildingHealthScoreService::class)->score($record)['color']),
+                    ->state(fn (Building $record): string => app(BuildingHealthScoreService::class)->score($record)['score'].' / 100')
+                    ->color(fn (Building $record): string => app(BuildingHealthScoreService::class)->score($record)['color']),
                 TextEntry::make('health_rating')
                     ->label(__('Rating'))
-                    ->state(fn (Building $record): string => app(\App\Services\BuildingHealthScoreService::class)->score($record)['rating']),
+                    ->state(fn (Building $record): string => app(BuildingHealthScoreService::class)->score($record)['rating']),
                 TextEntry::make('tenant_count')
                     ->label(__('Registered tenants'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['tenant_count']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['tenant_count']),
                 TextEntry::make('active_users')
                     ->label(__('Active users (30d)'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['active_users']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['active_users']),
                 TextEntry::make('acceptance_rate')
                     ->label(__('Invite acceptance'))
-                    ->state(fn (Building $record): string => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['acceptance_rate'] . '%'),
+                    ->state(fn (Building $record): string => app(BuildingAnalyticsService::class)->metrics($record)['acceptance_rate'].'%'),
                 TextEntry::make('open_tickets')
                     ->label(__('Open tickets'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['open_tickets']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['open_tickets']),
                 TextEntry::make('closed_tickets')
                     ->label(__('Closed tickets'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['closed_tickets']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['closed_tickets']),
                 TextEntry::make('announcements')
                     ->label(__('Announcements'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['announcements']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['announcements']),
                 TextEntry::make('polls')
                     ->label(__('Polls'))
-                    ->state(fn (Building $record): int => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['polls']),
+                    ->state(fn (Building $record): int => app(BuildingAnalyticsService::class)->metrics($record)['polls']),
                 TextEntry::make('avg_resolution_hours')
                     ->label(__('Avg. ticket resolution'))
                     ->state(function (Building $record): string {
-                        $hours = app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['avg_resolution_hours'];
+                        $hours = app(BuildingAnalyticsService::class)->metrics($record)['avg_resolution_hours'];
 
                         return $hours === null ? '-' : __(':hours h', ['hours' => $hours]);
                     }),
                 TextEntry::make('push_delivery_rate')
                     ->label(__('Push reachability'))
-                    ->state(fn (Building $record): string => app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['push_delivery_rate'] . '%'),
+                    ->state(fn (Building $record): string => app(BuildingAnalyticsService::class)->metrics($record)['push_delivery_rate'].'%'),
                 TextEntry::make('last_activity_at')
                     ->label(__('Last activity'))
                     ->state(function (Building $record): string {
-                        $at = app(\App\Services\BuildingAnalyticsService::class)->metrics($record)['last_activity_at'];
+                        $at = app(BuildingAnalyticsService::class)->metrics($record)['last_activity_at'];
 
-                        return $at === null ? '-' : \Illuminate\Support\Carbon::parse($at)->diffForHumans();
+                        return $at === null ? '-' : Carbon::parse($at)->diffForHumans();
                     }),
                 TextEntry::make('join_requests_pending')
                     ->label(__('Pending join requests'))
-                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', \App\Enums\BuildingJoinRequestStatus::Pending->value)->count()),
+                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', BuildingJoinRequestStatus::Pending->value)->count()),
                 TextEntry::make('join_requests_approved')
                     ->label(__('Approved join requests'))
-                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', \App\Enums\BuildingJoinRequestStatus::Approved->value)->count()),
+                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', BuildingJoinRequestStatus::Approved->value)->count()),
                 TextEntry::make('join_requests_rejected')
                     ->label(__('Rejected join requests'))
-                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', \App\Enums\BuildingJoinRequestStatus::Rejected->value)->count()),
+                    ->state(fn (Building $record): int => $record->joinRequests()->where('status', BuildingJoinRequestStatus::Rejected->value)->count()),
             ])->columns(3)
                 ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
         ]);
@@ -260,7 +264,7 @@ class BuildingResource extends Resource
             return $query;
         }
 
-        return $query->whereHas('users', fn (Builder $builder): Builder => $builder->whereKey($user->getKey()));
+        return $query->whereIn('id', $user->managedBuildingIds());
     }
 
     public static function getPages(): array

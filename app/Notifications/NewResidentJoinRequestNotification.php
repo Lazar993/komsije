@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Models\BuildingJoinRequest;
 use App\Notifications\Channels\FcmChannel;
+use App\Notifications\Concerns\AuthorizesManagerDelivery;
 use App\Support\NotificationLaunchUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,11 +14,15 @@ use Illuminate\Notifications\Notification;
 
 final class NewResidentJoinRequestNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesManagerDelivery;
     use Queueable;
 
-    public function __construct(private readonly BuildingJoinRequest $joinRequest)
+    protected function managerNotificationBuildingId(): int
     {
+        return (int) $this->joinRequest->building_id;
     }
+
+    public function __construct(private readonly BuildingJoinRequest $joinRequest) {}
 
     /**
      * @return array<int, string>
@@ -53,7 +58,7 @@ final class NewResidentJoinRequestNotification extends Notification implements S
 
         return [
             'title' => 'Nova prijava stanara',
-            'body' => 'Stan ' . $this->joinRequest->apartment_number . ' • Dodirnite za pregled.',
+            'body' => 'Stan '.$this->joinRequest->apartment_number.' • Dodirnite za pregled.',
             'data' => NotificationLaunchUrl::wrap([
                 'type' => 'building_join_request_created',
                 'join_request_id' => $this->joinRequest->getKey(),

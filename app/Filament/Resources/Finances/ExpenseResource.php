@@ -16,6 +16,7 @@ use App\Models\BuildingExpense;
 use App\Models\Ticket;
 use App\Models\Vendor;
 use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use App\Support\Finance\Money;
 use BackedEnum;
 use Closure;
@@ -74,7 +75,7 @@ class ExpenseResource extends Resource
                     ->searchable()
                     ->preload()
                     ->live()
-                    ->rules([new BuildingAcceptsWrites])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 DatePicker::make('date')
                     ->label(__('Date'))

@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Announcements\AnnouncementResource;
 use App\Models\Announcement;
+use App\Notifications\Concerns\AuthorizesManagerDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,12 +15,16 @@ use Illuminate\Notifications\Notification;
 
 final class AnnouncementCreatedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesManagerDelivery;
     use Queueable;
     use ResolvesChannels;
 
-    public function __construct(private readonly Announcement $announcement)
+    protected function managerNotificationBuildingId(): int
     {
+        return (int) $this->announcement->building_id;
     }
+
+    public function __construct(private readonly Announcement $announcement) {}
 
     /**
      * @return array<int, string>
@@ -31,7 +36,7 @@ final class AnnouncementCreatedNotification extends Notification implements Shou
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('Announcement pending approval'))
             ->line(__('A resident submitted a new announcement in :building.', ['building' => $this->announcement->building->name]))
             ->line($this->announcement->title)

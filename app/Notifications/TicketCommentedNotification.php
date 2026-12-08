@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
+use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
 
 final class TicketCommentedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesTicketDelivery;
     use Queueable;
     use ResolvesChannels;
 
@@ -23,8 +25,7 @@ final class TicketCommentedNotification extends Notification implements ShouldQu
         private readonly Ticket $ticket,
         private readonly TicketComment $comment,
         private readonly User $actor,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>
@@ -36,7 +37,7 @@ final class TicketCommentedNotification extends Notification implements ShouldQu
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('New comment on your ticket'))
             ->line(__(':actor commented on ":title".', ['actor' => $this->actor->name, 'title' => $this->ticket->title]))
             ->line($this->preview())

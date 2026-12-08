@@ -6,11 +6,12 @@ namespace App\Http\Controllers\Web\Auth;
 
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Building;
+use App\Services\Business\BuildingAccessService;
 use App\Support\Localization\SiteLocale;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -52,7 +53,7 @@ final class AuthenticatedSessionController
         Cookie::queue(cookie()->forever(SiteLocale::COOKIE_NAME, $locale));
 
         $buildingId = Building::query()
-            ->when(! $user->isSuperAdmin(), fn ($query) => $query->whereHas('users', fn ($buildingQuery) => $buildingQuery->whereKey($user->getKey())))
+            ->when(! $user->isSuperAdmin(), fn ($query) => $query->whereIn('id', app(BuildingAccessService::class)->accessibleBuildingIds($user)))
             ->orderBy('name')
             ->value('id');
 

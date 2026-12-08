@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,6 +15,7 @@ use Illuminate\Notifications\Notification;
 
 final class TicketResolvedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesTicketDelivery;
     use Queueable;
     use ResolvesChannels;
 
@@ -21,8 +23,7 @@ final class TicketResolvedNotification extends Notification implements ShouldQue
         private readonly Ticket $ticket,
         private readonly User $actor,
         private readonly ?string $note,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>
@@ -34,7 +35,7 @@ final class TicketResolvedNotification extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $message = (new MailMessage())
+        $message = (new MailMessage)
             ->subject(__('Ticket resolved'))
             ->line(__(':actor marked the ticket ":title" as resolved.', ['actor' => $this->actor->name, 'title' => $this->ticket->title]));
 

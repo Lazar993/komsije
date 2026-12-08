@@ -8,16 +8,17 @@ use App\Enums\BuildingRole;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Enums\TicketVisibility;
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\Tickets\Pages\CreateTicket;
 use App\Filament\Resources\Tickets\Pages\EditTicket;
 use App\Filament\Resources\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
-use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Models\Apartment;
 use App\Models\Building;
-use App\Rules\BuildingAcceptsWrites;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -44,9 +45,9 @@ class TicketResource extends Resource
 
     protected static ?string $model = Ticket::class;
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::WrenchScrewdriver;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::WrenchScrewdriver;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Operations';
+    protected static string|UnitEnum|null $navigationGroup = 'Operations';
 
     protected static ?string $navigationLabel = 'Tickets';
 
@@ -63,7 +64,7 @@ class TicketResource extends Resource
                     ->label(__('Building'))
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites()])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user()))
                     ->live(),
                 Select::make('apartment_id')
@@ -139,7 +140,7 @@ class TicketResource extends Resource
                 ->label(__('Visibility'))
                 ->badge(),
             TextEntry::make('affected_count')
-                    ->label(__('Affected residents')),
+                ->label(__('Affected residents')),
             TextEntry::make('reporter.name')
                 ->label(__('Reporter')),
             TextEntry::make('assignee.name')
@@ -214,7 +215,7 @@ class TicketResource extends Resource
             return $query;
         }
 
-        $buildingIds = $user->buildings()->pluck('buildings.id');
+        $buildingIds = $user->managedBuildingIds();
 
         return $query->whereIn('building_id', $buildingIds);
     }
@@ -228,7 +229,7 @@ class TicketResource extends Resource
         $query = Building::query()->orderBy('name');
 
         if ($user !== null && ! $user->is_super_admin) {
-            $query->whereHas('users', fn (Builder $builder): Builder => $builder->whereKey($user->getKey()));
+            $query->whereIn('id', $user->managedBuildingIds());
         }
 
         return $query->pluck('name', 'id')->all();

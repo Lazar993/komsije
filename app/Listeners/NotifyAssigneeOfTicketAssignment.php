@@ -18,7 +18,8 @@ final class NotifyAssigneeOfTicketAssignment implements ShouldQueue
         $assignee = $event->assignee;
 
         // Self-assignment shouldn't push the actor.
-        if ($assignee->is($event->actor)) {
+        if ($assignee->is($event->actor)
+            || ($event->ticket->building?->company_id !== null && ! $assignee->isBuildingAdmin((int) $event->ticket->building_id))) {
             return;
         }
 

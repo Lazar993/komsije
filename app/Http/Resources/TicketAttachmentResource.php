@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\TicketAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
-/** @mixin \App\Models\TicketAttachment */
+/** @mixin TicketAttachment */
 class TicketAttachmentResource extends JsonResource
 {
     /**
@@ -21,7 +21,7 @@ class TicketAttachmentResource extends JsonResource
             'original_name' => $this->original_name,
             'mime_type' => $this->mime_type,
             'size' => $this->size,
-            'url' => Storage::url($this->path),
+            'url' => route('api.tickets.attachments.download', [$this->ticket_id, $this->id]),
             'created_at' => $this->created_at,
         ];
     }

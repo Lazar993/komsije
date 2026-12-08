@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Enums\BuildingAuditAction;
+use App\Enums\BuildingStatus;
 use App\Models\Building;
 use App\Notifications\TrialReminderNotification;
 use App\Services\BuildingLifecycleService;
@@ -52,7 +53,7 @@ final class ProcessBuildingTrials extends Command
     private function sendReminders(): void
     {
         Building::query()
-            ->status(\App\Enums\BuildingStatus::Trial)
+            ->status(BuildingStatus::Trial)
             ->whereNotNull('trial_ends_at')
             ->with(['managers', 'trialReminders'])
             ->chunkById(100, function ($buildings): void {
@@ -83,7 +84,7 @@ final class ProcessBuildingTrials extends Command
             return;
         }
 
-        $managers = $building->managers;
+        $managers = $building->managers->filter(fn ($manager): bool => $manager->isBuildingAdmin((int) $building->getKey()));
 
         if ($managers->isNotEmpty()) {
             Notification::send(

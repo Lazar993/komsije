@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,14 +15,14 @@ use Illuminate\Notifications\Notification;
 
 final class TicketAssignedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesTicketDelivery;
     use Queueable;
     use ResolvesChannels;
 
     public function __construct(
         private readonly Ticket $ticket,
         private readonly User $actor,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>
@@ -33,7 +34,7 @@ final class TicketAssignedNotification extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('Ticket assigned to you'))
             ->line(__(':actor assigned the ticket ":title" to you.', ['actor' => $this->actor->name, 'title' => $this->ticket->title]))
             ->action(__('Open ticket'), route('portal.tickets.show', $this->ticket));

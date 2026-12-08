@@ -7,10 +7,12 @@ namespace App\Console\Commands;
 use App\Models\Announcement;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\Business\BuildingAccessService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification as BaseNotification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 final class SendNotificationDigest extends Command
@@ -51,7 +53,7 @@ final class SendNotificationDigest extends Command
 
     private function sendFor(User $user, CarbonImmutable $since, CarbonImmutable $now): bool
     {
-        $buildingIds = $user->buildings()->pluck('buildings.id')->all();
+        $buildingIds = app(BuildingAccessService::class)->accessibleBuildingIds($user);
 
         if ($buildingIds === []) {
             return false;
@@ -67,6 +69,7 @@ final class SendNotificationDigest extends Command
 
         $myTickets = Ticket::query()
             ->where('reported_by', $user->getKey())
+            ->whereIn('building_id', $buildingIds)
             ->where('updated_at', '>=', $since)
             ->orderByDesc('updated_at')
             ->limit(20)
@@ -76,13 +79,12 @@ final class SendNotificationDigest extends Command
             return false;
         }
 
-        NotificationFacade::send($user, new class ($announcements, $myTickets) extends BaseNotification
+        NotificationFacade::send($user, new class($announcements, $myTickets) extends BaseNotification
         {
             public function __construct(
-                private readonly \Illuminate\Support\Collection $announcements,
-                private readonly \Illuminate\Support\Collection $tickets,
-            ) {
-            }
+                private readonly Collection $announcements,
+                private readonly Collection $tickets,
+            ) {}
 
             /**
              * @return array<int, string>
@@ -94,20 +96,20 @@ final class SendNotificationDigest extends Command
 
             public function toMail(object $notifiable): MailMessage
             {
-                $message = (new MailMessage())
+                $message = (new MailMessage)
                     ->subject(__('Komšije - your activity digest'));
 
                 if ($this->announcements->isNotEmpty()) {
                     $message->line(__('Recent announcements:'));
                     foreach ($this->announcements as $a) {
-                        $message->line('• ' . $a->title);
+                        $message->line('• '.$a->title);
                     }
                 }
 
                 if ($this->tickets->isNotEmpty()) {
                     $message->line(__('Updates on your tickets:'));
                     foreach ($this->tickets as $t) {
-                        $message->line('• ' . $t->title . ' - ' . (string) $t->status);
+                        $message->line('• '.$t->title.' - '.(string) $t->status);
                     }
                 }
 

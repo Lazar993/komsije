@@ -27,7 +27,8 @@ final class SendPendingJoinRequestReminders extends Command
             ->where('created_at', '<=', now()->subDay())
             ->chunkById(100, function ($requests) use (&$sent): void {
                 foreach ($requests as $joinRequest) {
-                    $managers = $joinRequest->building?->managers;
+                    $managers = $joinRequest->building?->managers
+                        ->filter(fn ($manager): bool => $manager->isBuildingAdmin((int) $joinRequest->building_id));
 
                     if ($managers === null || $managers->isEmpty()) {
                         continue;

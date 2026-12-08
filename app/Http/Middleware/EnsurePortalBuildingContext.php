@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\Building;
+use App\Services\Business\BuildingAccessService;
 use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -13,9 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class EnsurePortalBuildingContext
 {
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function handle(Request $request, Closure $next): Response|RedirectResponse
     {
@@ -26,7 +25,7 @@ final class EnsurePortalBuildingContext
         $buildingQuery = Building::query()->orderBy('name');
 
         if (! $user->isSuperAdmin()) {
-            $buildingQuery->whereHas('users', fn ($query) => $query->whereKey($user->getKey()));
+            $buildingQuery->whereIn('id', app(BuildingAccessService::class)->accessibleBuildingIds($user));
         }
 
         // Notification links can carry ?building_id=... so we open the target

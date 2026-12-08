@@ -6,13 +6,16 @@ namespace App\Filament\Resources\NeighborBoardPosts;
 
 use App\Enums\NeighborBoardCategory;
 use App\Enums\NeighborBoardPostStatus;
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\NeighborBoardPosts\Pages\CreateNeighborBoardPost;
 use App\Filament\Resources\NeighborBoardPosts\Pages\EditNeighborBoardPost;
 use App\Filament\Resources\NeighborBoardPosts\Pages\ListNeighborBoardPosts;
 use App\Filament\Resources\NeighborBoardPosts\Pages\ViewNeighborBoardPost;
-use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Models\Building;
 use App\Models\NeighborBoardPost;
+use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -34,7 +37,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
-use BackedEnum;
 
 class NeighborBoardPostResource extends Resource
 {
@@ -42,9 +44,9 @@ class NeighborBoardPostResource extends Resource
 
     protected static ?string $model = NeighborBoardPost::class;
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Communications';
+    protected static string|UnitEnum|null $navigationGroup = 'Communications';
 
     protected static ?string $navigationLabel = 'Neighbor board posts';
 
@@ -63,6 +65,7 @@ class NeighborBoardPostResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 Select::make('category')
                     ->label(__('Category'))

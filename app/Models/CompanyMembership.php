@@ -30,6 +30,11 @@ class CompanyMembership extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function isActive(): bool
+    {
+        return $this->status === CompanyMembershipStatus::Active;
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

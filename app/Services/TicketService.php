@@ -28,11 +28,10 @@ final class TicketService
     public function __construct(
         private readonly TicketRepositoryInterface $tickets,
         private readonly ImageResizer $imageResizer,
-    ) {
-    }
+    ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(Building $building, User $reporter, array $data): Ticket
     {
@@ -72,7 +71,7 @@ final class TicketService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Ticket $ticket, User $actor, array $data): Ticket
     {
@@ -136,7 +135,7 @@ final class TicketService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function addComment(Ticket $ticket, User $actor, array $data): TicketComment
     {
@@ -233,7 +232,7 @@ final class TicketService
     }
 
     /**
-     * @param array<int, UploadedFile> $attachments
+     * @param  array<int, UploadedFile>  $attachments
      */
     private function storeAttachments(Ticket $ticket, array $attachments): void
     {
@@ -261,6 +260,7 @@ final class TicketService
                         'name' => $attachment->getClientOriginalName(),
                     ]),
                 ];
+
                 continue;
             }
 
@@ -276,10 +276,14 @@ final class TicketService
         }
 
         foreach ($prepared as [$original, $processed, $checksum]) {
-            $path = $processed->store('tickets/'.$ticket->getKey(), 'public');
+            $path = $processed->store('tickets/'.$ticket->getKey(), 'local');
+
+            if ($path === false) {
+                throw new \RuntimeException('Unable to store ticket attachment.');
+            }
 
             $ticket->attachments()->create([
-                'disk' => 'public',
+                'disk' => 'local',
                 'mime_type' => $processed->getMimeType(),
                 'original_name' => $original->getClientOriginalName(),
                 'path' => $path,

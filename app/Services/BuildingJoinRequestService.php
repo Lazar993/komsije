@@ -25,8 +25,7 @@ final class BuildingJoinRequestService
     public function __construct(
         private readonly BuildingOnboardingService $onboarding,
         private readonly InviteService $invites,
-    ) {
-    }
+    ) {}
 
     public function findBuildingByToken(string $token): ?Building
     {
@@ -34,7 +33,7 @@ final class BuildingJoinRequestService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(Building $building, array $data, Request $request): BuildingJoinRequest
     {
@@ -55,7 +54,7 @@ final class BuildingJoinRequestService
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 1000),
         ])->load('building');
 
-        $managers = $building->managers()->get();
+        $managers = $building->managers()->get()->filter(fn (User $manager): bool => $manager->isBuildingAdmin((int) $building->getKey()));
 
         if ($managers->isNotEmpty()) {
             Notification::send($managers, new NewResidentJoinRequestNotification($joinRequest));
@@ -73,7 +72,7 @@ final class BuildingJoinRequestService
                 ->find($joinRequest->getKey());
 
             if ($locked === null) {
-                throw (new ModelNotFoundException())->setModel(BuildingJoinRequest::class, [$joinRequest->getKey()]);
+                throw (new ModelNotFoundException)->setModel(BuildingJoinRequest::class, [$joinRequest->getKey()]);
             }
 
             if ($locked->status !== BuildingJoinRequestStatus::Pending) {
@@ -132,7 +131,7 @@ final class BuildingJoinRequestService
                 ->find($joinRequest->getKey());
 
             if ($locked === null) {
-                throw (new ModelNotFoundException())->setModel(BuildingJoinRequest::class, [$joinRequest->getKey()]);
+                throw (new ModelNotFoundException)->setModel(BuildingJoinRequest::class, [$joinRequest->getKey()]);
             }
 
             if ($locked->status !== BuildingJoinRequestStatus::Pending) {
@@ -198,7 +197,7 @@ final class BuildingJoinRequestService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     private function guardAgainstObviousSpam(array $data): void
     {

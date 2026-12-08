@@ -7,6 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\Building;
 use App\Models\User;
 use App\Repositories\Contracts\BuildingRepositoryInterface;
+use App\Services\Business\BuildingAccessService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -47,6 +48,6 @@ final class BuildingRepository implements BuildingRepositoryInterface
             return $query;
         }
 
-        return $query->whereHas('users', fn (Builder $builder): Builder => $builder->whereKey($user->getKey()));
+        return $query->whereIn('id', app(BuildingAccessService::class)->accessibleBuildingIds($user));
     }
 }

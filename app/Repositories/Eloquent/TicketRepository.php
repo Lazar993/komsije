@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\TicketVisibility;
 use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
@@ -13,11 +14,17 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class TicketRepository implements TicketRepositoryInterface
 {
-    public function paginateForBuilding(int $buildingId, array $filters, int $perPage = 15): LengthAwarePaginator
+    public function paginateForBuilding(int $buildingId, User $user, array $filters, int $perPage = 15): LengthAwarePaginator
     {
         return Ticket::query()
             ->where('building_id', $buildingId)
             ->with(['apartment', 'reporter', 'assignee', 'attachments'])
+            ->when(! $user->isBuildingAdmin($buildingId), fn (Builder $query): Builder => $query->where(function (Builder $visible) use ($user): void {
+                $visible->where('visibility', TicketVisibility::Public->value)
+                    ->orWhere('reported_by', $user->getKey())
+                    ->orWhereHas('apartment.tenants', fn (Builder $tenant): Builder => $tenant->whereKey($user->getKey()))
+                    ->orWhere(fn (Builder $assigned): Builder => $assigned->where('assigned_to', $user->getKey())->whereHas('building', fn (Builder $building): Builder => $building->whereNull('company_id')));
+            }))
             ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
             ->when($filters['priority'] ?? null, fn ($query, string $priority) => $query->where('priority', $priority))
             ->when($filters['assigned_to'] ?? null, fn ($query, int $assigneeId) => $query->where('assigned_to', $assigneeId))

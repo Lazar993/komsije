@@ -99,7 +99,7 @@
                         @if ($imageAttachments->isNotEmpty())
                             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" data-lightbox-gallery="{{ $ticketGalleryId }}">
                                 @foreach ($imageAttachments as $attachment)
-                                    @php $url = asset('storage/' . $attachment->path); @endphp
+                                    @php $url = route('portal.tickets.attachments.download', [$ticket, $attachment]); @endphp
                                     <button
                                         type="button"
                                         class="group relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
@@ -117,7 +117,7 @@
                         @if ($otherAttachments->isNotEmpty())
                             <div class="mt-4 grid gap-3 sm:grid-cols-2">
                                 @foreach ($otherAttachments as $attachment)
-                                    <a href="{{ asset('storage/' . $attachment->path) }}" target="_blank" rel="noopener" class="break-all rounded-3xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700 transition hover:border-slate-950 hover:text-slate-950">{{ $attachment->original_name }}</a>
+                                    <a href="{{ route('portal.tickets.attachments.download', [$ticket, $attachment]) }}" target="_blank" rel="noopener" class="break-all rounded-3xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700 transition hover:border-slate-950 hover:text-slate-950">{{ $attachment->original_name }}</a>
                                 @endforeach
                             </div>
                         @endif

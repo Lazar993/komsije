@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Apartments;
 
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\Apartments\Pages\CreateApartment;
 use App\Filament\Resources\Apartments\Pages\EditApartment;
 use App\Filament\Resources\Apartments\Pages\ListApartments;
 use App\Filament\Resources\Apartments\Pages\ViewApartment;
-use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Models\Apartment;
 use App\Models\Building;
-use App\Rules\BuildingAcceptsWrites;
 use App\Models\User;
+use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -43,9 +44,9 @@ class ApartmentResource extends Resource
 
     protected static ?string $model = Apartment::class;
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::HomeModern;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::HomeModern;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Portfolio';
+    protected static string|UnitEnum|null $navigationGroup = 'Portfolio';
 
     protected static ?string $navigationLabel = 'Apartments';
 
@@ -62,7 +63,7 @@ class ApartmentResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites()])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 TextInput::make('number')
                     ->label(__('Number'))
@@ -158,7 +159,7 @@ class ApartmentResource extends Resource
             return $query;
         }
 
-        $buildingIds = $user->buildings()->pluck('buildings.id');
+        $buildingIds = $user->managedBuildingIds();
 
         return $query->whereIn('building_id', $buildingIds);
     }
@@ -179,7 +180,6 @@ class ApartmentResource extends Resource
     }
 
     /**
-     * @param mixed $buildingId
      * @return array<int, string>
      */
     public static function tenantOptionsForBuilding(mixed $buildingId): array

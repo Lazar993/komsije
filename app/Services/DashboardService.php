@@ -9,6 +9,7 @@ use App\Enums\TicketVisibility;
 use App\Models\Building;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\Business\BuildingAccessService;
 use App\Support\Cache\CacheKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +24,9 @@ final class DashboardService
      */
     public function getForUser(User $user, Building $building): array
     {
-        $payload = Cache::remember(CacheKey::userDashboard((int) $user->getKey()), now()->addMinutes(5), fn (): array => $this->buildPayload($user));
+        $payload = $building->company_id !== null
+            ? $this->buildPayload($user)
+            : Cache::remember(CacheKey::userDashboard((int) $user->getKey()), now()->addMinutes(5), fn (): array => $this->buildPayload($user));
 
         $buildingPayload = $payload['buildings'][(int) $building->getKey()] ?? $this->emptyBuildingPayload();
 
@@ -67,8 +70,8 @@ final class DashboardService
     }
 
     /**
-     * @param array<int, array{total_tickets: int, active_tickets: int, resolved_tickets: int, recent_tickets: list<array<string, mixed>>}> $buildings
-     * @param Collection<int, object> $counts
+     * @param  array<int, array{total_tickets: int, active_tickets: int, resolved_tickets: int, recent_tickets: list<array<string, mixed>>}>  $buildings
+     * @param  Collection<int, object>  $counts
      */
     private function mergeCounts(array &$buildings, Collection $counts): void
     {
@@ -92,8 +95,8 @@ final class DashboardService
     }
 
     /**
-     * @param array<int, array{total_tickets: int, active_tickets: int, resolved_tickets: int, recent_tickets: list<array<string, mixed>>}> $buildings
-     * @param list<int> $buildingIds
+     * @param  array<int, array{total_tickets: int, active_tickets: int, resolved_tickets: int, recent_tickets: list<array<string, mixed>>}>  $buildings
+     * @param  list<int>  $buildingIds
      */
     private function mergeRecentTickets(array &$buildings, array $buildingIds, bool $includeAllTickets, User $user): void
     {
@@ -122,7 +125,7 @@ final class DashboardService
     }
 
     /**
-     * @param list<int> $buildingIds
+     * @param  list<int>  $buildingIds
      * @return Collection<int, object>
      */
     private function statusCounts(array $buildingIds, bool $includeAllTickets, User $user): Collection
@@ -138,7 +141,7 @@ final class DashboardService
     }
 
     /**
-     * @param list<int> $buildingIds
+     * @param  list<int>  $buildingIds
      */
     private function ticketQuery(array $buildingIds, bool $includeAllTickets, User $user, bool $includePublic = false): Builder
     {
@@ -166,7 +169,7 @@ final class DashboardService
             return Building::query()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
         }
 
-        return $user->buildings()->pluck('buildings.id')->map(fn (mixed $id): int => (int) $id)->all();
+        return app(BuildingAccessService::class)->accessibleBuildingIds($user);
     }
 
     /**
@@ -206,7 +209,7 @@ final class DashboardService
     }
 
     /**
-     * @param list<array<string, mixed>> $tickets
+     * @param  list<array<string, mixed>>  $tickets
      * @return Collection<int, stdClass>
      */
     private function hydrateRecentTickets(array $tickets): Collection

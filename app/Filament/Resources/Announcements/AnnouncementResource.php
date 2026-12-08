@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Announcements;
 
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\Announcements\Pages\CreateAnnouncement;
 use App\Filament\Resources\Announcements\Pages\EditAnnouncement;
 use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
 use App\Filament\Resources\Announcements\Pages\ViewAnnouncement;
-use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Models\Announcement;
 use App\Models\Building;
 use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -46,9 +47,9 @@ class AnnouncementResource extends Resource
 
     protected static ?string $model = Announcement::class;
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::Megaphone;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Megaphone;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Communications';
+    protected static string|UnitEnum|null $navigationGroup = 'Communications';
 
     protected static ?string $navigationLabel = 'Announcements';
 
@@ -65,7 +66,7 @@ class AnnouncementResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites()])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 Textarea::make('title')
                     ->label(__('Title'))
@@ -136,7 +137,7 @@ class AnnouncementResource extends Resource
                     ->default(false),
                 DateTimePicker::make('published_at')
                     ->label(__('Published at')),
-                
+
                 FileUpload::make('attachments_uploads')
                     ->label(__('Attachments'))
                     ->helperText(__('Upload PDF or DOC/DOCX files (max 20 MB each, up to 10 files).'))
@@ -208,7 +209,7 @@ class AnnouncementResource extends Resource
                         ->label(__('File')),
                     TextEntry::make('size')
                         ->label(__('Size'))
-                        ->formatStateUsing(fn (?int $state): string => $state ? round($state / 1024, 1) . ' KB' : '-'),
+                        ->formatStateUsing(fn (?int $state): string => $state ? round($state / 1024, 1).' KB' : '-'),
                     TextEntry::make('mime_type')
                         ->label(__('Type')),
                 ])
@@ -271,7 +272,7 @@ class AnnouncementResource extends Resource
             return $query;
         }
 
-        $buildingIds = $user->buildings()->pluck('buildings.id');
+        $buildingIds = $user->managedBuildingIds();
 
         return $query->whereIn('building_id', $buildingIds);
     }
@@ -285,7 +286,7 @@ class AnnouncementResource extends Resource
         $query = Building::query()->orderBy('name');
 
         if ($user !== null && ! $user->is_super_admin) {
-            $query->whereHas('users', fn (Builder $builder): Builder => $builder->whereKey($user->getKey()));
+            $query->whereIn('id', $user->managedBuildingIds());
         }
 
         return $query->pluck('name', 'id')->all();

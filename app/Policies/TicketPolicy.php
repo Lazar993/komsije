@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use App\Enums\BuildingRole;
 use App\Enums\TicketStatus;
 use App\Models\Building;
 use App\Models\Ticket;
@@ -22,6 +21,10 @@ final class TicketPolicy
 
     public function view(User $user, Ticket $ticket): bool
     {
+        if (! $user->belongsToBuilding((int) $ticket->building_id)) {
+            return false;
+        }
+
         if ($user->isBuildingAdmin($ticket->building_id)) {
             return true;
         }
@@ -30,7 +33,7 @@ final class TicketPolicy
             return true;
         }
 
-        if ($ticket->assigned_to === $user->getKey()) {
+        if ($ticket->assigned_to === $user->getKey() && $ticket->building?->company_id === null) {
             return true;
         }
 
@@ -63,7 +66,7 @@ final class TicketPolicy
 
     public function update(User $user, Ticket $ticket): bool
     {
-        if (! $this->buildingAllowsWrites($ticket->building)) {
+        if (! $this->buildingAllowsWrites($ticket->building) || ! $user->belongsToBuilding((int) $ticket->building_id)) {
             return false;
         }
 
@@ -76,7 +79,7 @@ final class TicketPolicy
 
     public function comment(User $user, Ticket $ticket): bool
     {
-        if (! $this->buildingAllowsWrites($ticket->building)) {
+        if (! $this->buildingAllowsWrites($ticket->building) || ! $user->belongsToBuilding((int) $ticket->building_id)) {
             return false;
         }
 
@@ -91,7 +94,7 @@ final class TicketPolicy
             return true;
         }
 
-        if ($ticket->assigned_to === $user->getKey()) {
+        if ($ticket->assigned_to === $user->getKey() && $ticket->building?->company_id === null) {
             return true;
         }
 

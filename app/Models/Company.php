@@ -35,6 +35,11 @@ class Company extends Model
         return $this->hasMany(Building::class);
     }
 
+    public function isActive(): bool
+    {
+        return $this->status === CompanyStatus::Active;
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

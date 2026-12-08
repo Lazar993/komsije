@@ -28,6 +28,7 @@ final class NotifyManagersOfNewAnnouncement implements ShouldQueue
 
         $recipients = $announcement->building->managers
             ->where('id', '!=', $announcement->author_id)
+            ->filter(fn ($manager): bool => $manager->isBuildingAdmin((int) $announcement->building_id))
             ->values();
 
         if ($recipients->isEmpty()) {

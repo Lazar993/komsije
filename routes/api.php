@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\TicketCommentController;
 use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\DeviceTokenController;
+use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Middleware\EnsureBuildingContext;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,7 @@ Route::prefix('auth')->group(function (): void {
 Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::post('device-tokens', [DeviceTokenController::class, 'store']);
     Route::delete('device-tokens', [DeviceTokenController::class, 'destroy']);
+    Route::get('tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'download'])->name('api.tickets.attachments.download');
 
     Route::get('buildings', [BuildingController::class, 'index']);
     Route::post('buildings', [BuildingController::class, 'store']);

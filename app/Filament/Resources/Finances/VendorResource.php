@@ -12,6 +12,7 @@ use App\Filament\Resources\Finances\VendorResource\Pages\ViewVendor;
 use App\Models\Building;
 use App\Models\Vendor;
 use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -65,7 +66,7 @@ class VendorResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 TextInput::make('name')
                     ->label(__('Name'))

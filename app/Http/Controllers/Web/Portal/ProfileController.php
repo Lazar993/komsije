@@ -12,13 +12,13 @@ use App\Models\Apartment;
 use App\Models\Building;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\Business\BuildingAccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 final class ProfileController extends PortalController
@@ -52,9 +52,9 @@ final class ProfileController extends PortalController
                 ->pluck('aggregate', 'status');
 
             $ticketStats = [
-                'active'   => (int) (($counts[TicketStatus::New->value] ?? 0) + ($counts[TicketStatus::InProgress->value] ?? 0)),
+                'active' => (int) (($counts[TicketStatus::New->value] ?? 0) + ($counts[TicketStatus::InProgress->value] ?? 0)),
                 'resolved' => (int) ($counts[TicketStatus::Resolved->value] ?? 0),
-                'total'    => (int) $counts->sum(),
+                'total' => (int) $counts->sum(),
             ];
 
             $recentTickets = (clone $ticketQuery)
@@ -130,7 +130,7 @@ final class ProfileController extends PortalController
             'password' => Hash::make($request->string('password')->value()),
         ])->save();
 
-        $request->session()->put('password_hash_' . Auth::getDefaultDriver(), $user->getAuthPassword());
+        $request->session()->put('password_hash_'.Auth::getDefaultDriver(), $user->getAuthPassword());
 
         return redirect()
             ->route('portal.profile.show')
@@ -155,7 +155,7 @@ final class ProfileController extends PortalController
         $building = $currentBuilding ?? $apartment?->building;
 
         if ($building === null) {
-            $building = $user->buildings()->orderBy('name')->first();
+            $building = Building::query()->whereIn('id', app(BuildingAccessService::class)->accessibleBuildingIds($user))->orderBy('name')->first();
         }
 
         if (($apartment === null) && ($building !== null)) {

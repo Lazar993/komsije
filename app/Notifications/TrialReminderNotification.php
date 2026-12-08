@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Buildings\BuildingResource;
 use App\Models\Building;
+use App\Notifications\Concerns\AuthorizesManagerDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,14 +15,19 @@ use Illuminate\Notifications\Notification;
 
 final class TrialReminderNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesManagerDelivery;
     use Queueable;
     use ResolvesChannels;
+
+    protected function managerNotificationBuildingId(): int
+    {
+        return (int) $this->building->getKey();
+    }
 
     public function __construct(
         private readonly Building $building,
         private readonly int $daysRemaining,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>
@@ -33,7 +39,7 @@ final class TrialReminderNotification extends Notification implements ShouldQueu
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage())
+        $mail = (new MailMessage)
             ->subject($this->subject())
             ->greeting(__('Hello :name', ['name' => $notifiable->name ?? '']))
             ->line($this->body())

@@ -7,6 +7,7 @@ namespace App\Listeners\Concerns;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 
 trait NotifiesTicketAudience
 {
@@ -34,6 +35,7 @@ trait NotifiesTicketAudience
             ->filter()
             ->unique(fn (User $user): int => (int) $user->getKey())
             ->reject(fn (User $user): bool => $user->is($actor))
+            ->filter(fn (User $user): bool => $ticket->building?->company_id === null || Gate::forUser($user)->allows('view', $ticket))
             ->values();
     }
 }

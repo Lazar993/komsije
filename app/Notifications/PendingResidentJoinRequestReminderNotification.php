@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\BuildingJoinRequest;
+use App\Notifications\Concerns\AuthorizesManagerDelivery;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -12,11 +13,15 @@ use Illuminate\Notifications\Notification;
 
 final class PendingResidentJoinRequestReminderNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesManagerDelivery;
     use Queueable;
 
-    public function __construct(private readonly BuildingJoinRequest $joinRequest)
+    protected function managerNotificationBuildingId(): int
     {
+        return (int) $this->joinRequest->building_id;
     }
+
+    public function __construct(private readonly BuildingJoinRequest $joinRequest) {}
 
     /**
      * @return array<int, string>
@@ -32,7 +37,7 @@ final class PendingResidentJoinRequestReminderNotification extends Notification 
     {
         unset($notifiable);
 
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('Reminder: pending resident request'))
             ->line(__('A resident join request has been waiting for review for more than 24 hours.'))
             ->line(__('Building: :building', ['building' => $this->joinRequest->building?->name ?? '-']))

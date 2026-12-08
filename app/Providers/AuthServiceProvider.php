@@ -10,6 +10,8 @@ use App\Models\Building;
 use App\Models\BuildingExpense;
 use App\Models\BuildingIncome;
 use App\Models\BuildingJoinRequest;
+use App\Models\Company;
+use App\Models\CompanyMembership;
 use App\Models\NeighborBoardPost;
 use App\Models\Poll;
 use App\Models\Ticket;
@@ -19,8 +21,10 @@ use App\Policies\AnnouncementPolicy;
 use App\Policies\ApartmentPolicy;
 use App\Policies\BuildingExpensePolicy;
 use App\Policies\BuildingIncomePolicy;
-use App\Policies\BuildingPolicy;
 use App\Policies\BuildingJoinRequestPolicy;
+use App\Policies\BuildingPolicy;
+use App\Policies\CompanyMembershipPolicy;
+use App\Policies\CompanyPolicy;
 use App\Policies\NeighborBoardPostPolicy;
 use App\Policies\PollPolicy;
 use App\Policies\TicketPolicy;
@@ -33,9 +37,18 @@ final class AuthServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Gate::before(static fn ($user, string $ability): ?bool => $user->isSuperAdmin() ? true : null);
+        Gate::before(static function ($user, string $ability, array $arguments): ?bool {
+            $subject = $arguments[0] ?? null;
+            if (! $user->isActive() && ($subject instanceof Company || $subject instanceof CompanyMembership || in_array($subject, [Company::class, CompanyMembership::class], true))) {
+                return false;
+            }
+
+            return $user->isSuperAdmin() ? true : null;
+        });
 
         Gate::policy(Building::class, BuildingPolicy::class);
+        Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::policy(CompanyMembership::class, CompanyMembershipPolicy::class);
         Gate::policy(BuildingJoinRequest::class, BuildingJoinRequestPolicy::class);
         Gate::policy(Apartment::class, ApartmentPolicy::class);
         Gate::policy(Ticket::class, TicketPolicy::class);

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Web\Portal;
 use App\Models\Announcement;
 use App\Models\Building;
 use App\Models\User;
+use App\Services\Business\BuildingAccessService;
 use App\Support\Cache\CacheKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -56,13 +57,13 @@ abstract class PortalController
     protected function accessibleBuildings(User $user): Collection
     {
         return Building::query()
-            ->when(! $user->isSuperAdmin(), fn ($query) => $query->whereHas('users', fn ($buildingQuery) => $buildingQuery->whereKey($user->getKey())))
+            ->when(! $user->isSuperAdmin(), fn ($query) => $query->whereIn('id', app(BuildingAccessService::class)->accessibleBuildingIds($user)))
             ->orderBy('name')
             ->get();
     }
 
     /**
-     * @param Collection<int, Building>|null $accessibleBuildings
+     * @param  Collection<int, Building>|null  $accessibleBuildings
      */
     protected function resolveCurrentBuilding(Request $request, ?Collection $accessibleBuildings = null): ?Building
     {

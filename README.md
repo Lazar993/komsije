@@ -25,7 +25,11 @@ Production-ready SaaS foundation for residential building management built with 
 - `tickets`: maintenance workflow with comments, attachments, status history, assignment, and priority.
 - `announcements`: building-wide communications with read tracking.
 
-Company ownership is nullable and does not grant building access or change building-scoped roles. Deleting a company removes its memberships and unlinks its buildings, but preserves users and buildings. Company authorization, management workflows, and billing are not yet implemented.
+Company ownership is nullable and does not itself grant building access. Managing a company-owned building requires a building manager assignment and an active membership in its active owning company; tenant and independent-building access remain separate. Deleting a company removes its memberships and unlinks its buildings, but preserves users and buildings. Company management workflows and billing are not yet implemented.
+
+### Securing existing ticket attachments
+
+Before deploying the authorization changes, block public HTTP access to `/storage/tickets/` at every web server, proxy, CDN, and object storage endpoint, and pause ticket attachment writes. Back up the database and both storage disks. Deploy the application, then run `php artisan tickets:secure-attachments` to copy and verify recorded public attachments on the private `local` disk. Resolve any errors and rerun until successful. After verifying backups and private downloads, run `php artisan tickets:secure-attachments --remove-public` to remove verified public copies. Audit unreferenced files, other replicas, backups and CDN caches separately; the command handles only recorded attachments on the configured disks. Keep the public URL block in place and resume writes only after verification. The command is rerunnable, but does not restore deleted public copies on rollback.
 
 ### Application layers
 

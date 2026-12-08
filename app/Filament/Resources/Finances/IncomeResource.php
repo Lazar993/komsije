@@ -14,6 +14,7 @@ use App\Filament\Resources\Finances\IncomeResource\Pages\ViewIncome;
 use App\Models\Building;
 use App\Models\BuildingIncome;
 use App\Rules\BuildingAcceptsWrites;
+use App\Rules\ManagesBuilding;
 use App\Support\Finance\Money;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -69,7 +70,7 @@ class IncomeResource extends Resource
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->rules([new BuildingAcceptsWrites])
+                    ->rules([new BuildingAcceptsWrites, new ManagesBuilding])
                     ->options(fn (): array => Building::writableSelectOptions(Auth::user())),
                 DatePicker::make('date')
                     ->label(__('Date'))

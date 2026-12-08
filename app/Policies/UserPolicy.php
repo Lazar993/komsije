@@ -34,7 +34,7 @@ final class UserPolicy
             return true;
         }
 
-        if ($target->isSuperAdmin() || $target->isBuildingAdmin()) {
+        if ($target->isSuperAdmin() || $target->buildings()->wherePivot('role', BuildingRole::PropertyManager->value)->exists()) {
             return false;
         }
 
@@ -47,7 +47,7 @@ final class UserPolicy
             return false;
         }
 
-        if ($target->isSuperAdmin() || $target->isBuildingAdmin()) {
+        if ($target->isSuperAdmin() || $target->buildings()->wherePivot('role', BuildingRole::PropertyManager->value)->exists()) {
             return false;
         }
 

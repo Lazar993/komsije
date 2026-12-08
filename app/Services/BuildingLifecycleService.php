@@ -14,7 +14,6 @@ use App\Notifications\BuildingSuspendedNotification;
 use App\Support\Cache\CacheKey;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -181,7 +180,7 @@ final class BuildingLifecycleService
      * Record an audit-log entry. Public so commands/listeners can log events
      * such as reminder deliveries without duplicating logic.
      *
-     * @param array<string, mixed> $meta
+     * @param  array<string, mixed>  $meta
      */
     public function log(Building $building, BuildingAuditAction $action, ?User $actor = null, array $meta = []): BuildingAuditLog
     {
@@ -195,7 +194,7 @@ final class BuildingLifecycleService
 
     private function notifyManagers(Building $building, object $notification): void
     {
-        $managers = $building->managers()->get();
+        $managers = $building->managers()->get()->filter(fn ($manager): bool => $manager->isBuildingAdmin((int) $building->getKey()));
 
         if ($managers->isEmpty()) {
             return;

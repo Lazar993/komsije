@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Tickets\TicketResource;
 use App\Models\Ticket;
+use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,12 +15,11 @@ use Illuminate\Notifications\Notification;
 
 final class TicketCreatedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesTicketDelivery;
     use Queueable;
     use ResolvesChannels;
 
-    public function __construct(private readonly Ticket $ticket)
-    {
-    }
+    public function __construct(private readonly Ticket $ticket) {}
 
     /**
      * @return array<int, string>
@@ -31,7 +31,7 @@ final class TicketCreatedNotification extends Notification implements ShouldQueu
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('New maintenance ticket reported'))
             ->line(__('A new ticket was reported in :building.', ['building' => $this->ticket->building->name]))
             ->line($this->ticket->title)

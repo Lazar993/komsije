@@ -22,6 +22,7 @@ final class NotifyManagersOfNewTicket implements ShouldQueue
         // tenant (or for themselves) shouldn't get pushed by their own action.
         $recipients = $ticket->building->managers
             ->where('id', '!=', $ticket->reported_by)
+            ->filter(fn ($manager): bool => $manager->isBuildingAdmin((int) $ticket->building_id))
             ->values();
 
         if ($recipients->isEmpty()) {

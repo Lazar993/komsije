@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -15,6 +16,7 @@ use Illuminate\Notifications\Notification;
 
 final class TicketStatusChangedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesTicketDelivery;
     use Queueable;
     use ResolvesChannels;
 
@@ -24,8 +26,7 @@ final class TicketStatusChangedNotification extends Notification implements Shou
         private readonly TicketStatus $fromStatus,
         private readonly TicketStatus $toStatus,
         private readonly ?string $note,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, string>
@@ -44,7 +45,7 @@ final class TicketStatusChangedNotification extends Notification implements Shou
             'to' => $this->toStatus->label(),
         ]);
 
-        $message = (new MailMessage())
+        $message = (new MailMessage)
             ->subject(__('Ticket status changed'))
             ->line($line);
 

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BuildingRole;
+use App\Enums\CompanyRole;
 use App\Models\Pivots\ApartmentUser;
 use App\Models\Pivots\BuildingUser;
+use App\Services\Business\BuildingAccessService;
+use App\Services\Business\CompanyAccessService;
 use App\Support\Localization\SiteLocale;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -176,15 +179,40 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if ($panel->getId() !== 'admin') {
-            return false;
-        }
-
         if (! $this->isActive()) {
             return false;
         }
 
-        return $this->isSuperAdmin() || $this->isBuildingAdmin();
+        return match ($panel->getId()) {
+            'admin' => $this->isSuperAdmin() || $this->isBuildingAdmin(),
+            'business' => $this->isSuperAdmin() || $this->isCompanyAdmin(),
+            default => false,
+        };
+    }
+
+    public function activeCompanyMembership(): ?CompanyMembership
+    {
+        return app(CompanyAccessService::class)->effectiveMembership($this);
+    }
+
+    public function isCompanyAdmin(): bool
+    {
+        return $this->activeCompanyMembership()?->role === CompanyRole::Admin;
+    }
+
+    public function isCompanyManager(): bool
+    {
+        return $this->activeCompanyMembership()?->role === CompanyRole::Manager;
+    }
+
+    public function belongsToCompany(int $companyId): bool
+    {
+        return $this->activeCompanyMembership()?->company_id === $companyId;
+    }
+
+    public function canManageCompany(int $companyId): bool
+    {
+        return app(CompanyAccessService::class)->canAdministerCompany($this, Company::query()->find($companyId));
     }
 
     public function isSuperAdmin(): bool
@@ -206,7 +234,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         if ($buildingId === null) {
             return $this->buildings()
                 ->wherePivot('role', BuildingRole::PropertyManager->value)
+                ->whereIn('buildings.id', app(BuildingAccessService::class)->managementBuildings($this)->select('id'))
                 ->exists();
+        }
+
+        if (! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
+            return false;
         }
 
         if ($this->hasRoleInBuilding('admin', $buildingId)) {
@@ -248,6 +281,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
 
         return $this->buildings()
             ->wherePivot('role', BuildingRole::PropertyManager->value)
+            ->whereIn('buildings.id', app(BuildingAccessService::class)->managementBuildings($this)->select('id'))
             ->pluck('buildings.id')
             ->map(fn ($id): int => (int) $id)
             ->all();
@@ -259,13 +293,17 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return true;
         }
 
-        return $this->buildings()->whereKey($buildingId)->exists();
+        return in_array($buildingId, app(BuildingAccessService::class)->accessibleBuildingIds($this), true);
     }
 
     public function hasBuildingRole(int $buildingId, BuildingRole $role): bool
     {
         if ($this->isSuperAdmin()) {
             return true;
+        }
+
+        if ($role === BuildingRole::PropertyManager && ! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
+            return false;
         }
 
         if ($this->hasRoleInBuilding($role->permissionRoleName(), $buildingId)) {
@@ -284,30 +322,11 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return null;
         }
 
-        if ($this->hasRoleInBuilding('admin', $buildingId)) {
+        if ($this->hasBuildingRole($buildingId, BuildingRole::PropertyManager)) {
             return BuildingRole::PropertyManager;
         }
 
-        if ($this->hasRoleInBuilding('tenant', $buildingId)) {
-            return BuildingRole::Tenant;
-        }
-
-        $pivotRoles = $this->buildings()
-            ->whereKey($buildingId)
-            ->get()
-            ->map(function ($building): ?string {
-                $role = $building->pivot?->role;
-
-                return $role instanceof BuildingRole ? $role->value : $role;
-            })
-            ->filter()
-            ->all();
-
-        if (in_array(BuildingRole::PropertyManager->value, $pivotRoles, true)) {
-            return BuildingRole::PropertyManager;
-        }
-
-        if (in_array(BuildingRole::Tenant->value, $pivotRoles, true)) {
+        if ($this->hasBuildingRole($buildingId, BuildingRole::Tenant)) {
             return BuildingRole::Tenant;
         }
 
@@ -325,6 +344,16 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
 
     public function hasRoleInBuilding(string $role, int $buildingId): bool
     {
+        if ($role === 'admin' && ! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
+            return false;
+        }
+
+        if ($role === 'admin'
+            && Building::query()->whereKey($buildingId)->whereNotNull('company_id')->exists()
+            && ! $this->buildings()->whereKey($buildingId)->wherePivot('role', BuildingRole::PropertyManager->value)->exists()) {
+            return false;
+        }
+
         return $this->usingPermissionTeam($buildingId, fn (): bool => $this->hasRole($role));
     }
 
