@@ -20,9 +20,12 @@ Production-ready SaaS foundation for residential building management built with 
 - `buildings`: tenant root and future billing anchor.
 - `apartments`: belong to buildings and include marketplace-ready flags.
 - `building_user`: scoped membership table with per-building role.
+- `companies` and `company_user`: optional business foundation with one company membership per user; membership status is independent of account status.
 - `apartment_user`: apartment occupancy mapping for tenants.
 - `tickets`: maintenance workflow with comments, attachments, status history, assignment, and priority.
 - `announcements`: building-wide communications with read tracking.
+
+Company ownership is nullable and does not grant building access or change building-scoped roles. Deleting a company removes its memberships and unlinks its buildings, but preserves users and buildings. Company authorization, management workflows, and billing are not yet implemented.
 
 ### Application layers
 

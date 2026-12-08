@@ -11,13 +11,14 @@ use App\Support\Localization\SiteLocale;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -31,6 +32,11 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected string $guard_name = 'web';
+
+    public function companyMembership(): HasOne
+    {
+        return $this->hasOne(CompanyMembership::class);
+    }
 
     public function buildings(): BelongsToMany
     {
@@ -377,7 +383,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return null;
         }
 
-        return rtrim((string) config('filesystems.disks.public.url'), '/') . '/' . ltrim((string) $this->profile_image_path, '/');
+        return rtrim((string) config('filesystems.disks.public.url'), '/').'/'.ltrim((string) $this->profile_image_path, '/');
     }
 
     private function usingPermissionTeam(int|string|Model|null $teamId, callable $callback): mixed

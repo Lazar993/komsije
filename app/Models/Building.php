@@ -70,6 +70,11 @@ class Building extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function apartments(): HasMany
     {
         return $this->hasMany(Apartment::class);
