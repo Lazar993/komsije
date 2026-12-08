@@ -37,6 +37,21 @@ final class CompanyPolicy
         return false;
     }
 
+    public function deleteAny(User $user): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, Company $company): bool
+    {
+        return false;
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return false;
+    }
+
     public function manageMembers(User $user, Company $company): bool
     {
         return $this->access->canAdministerCompany($user, $company);

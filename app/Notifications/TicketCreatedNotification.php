@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Tickets\TicketResource;
 use App\Models\Ticket;
+use App\Notifications\Concerns\AuthorizesManagerDelivery;
 use App\Notifications\Concerns\AuthorizesTicketDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
@@ -15,11 +16,25 @@ use Illuminate\Notifications\Notification;
 
 final class TicketCreatedNotification extends Notification implements ShouldQueue
 {
-    use AuthorizesTicketDelivery;
+    use AuthorizesManagerDelivery, AuthorizesTicketDelivery {
+        AuthorizesManagerDelivery::shouldSend insteadof AuthorizesTicketDelivery;
+        AuthorizesManagerDelivery::shouldSend as private shouldSendToManager;
+        AuthorizesTicketDelivery::shouldSend as private shouldSendTicket;
+    }
     use Queueable;
     use ResolvesChannels;
 
     public function __construct(private readonly Ticket $ticket) {}
+
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return $this->shouldSendTicket($notifiable, $channel) && $this->shouldSendToManager($notifiable, $channel);
+    }
+
+    protected function managerNotificationBuildingId(): int
+    {
+        return (int) $this->ticket->building_id;
+    }
 
     /**
      * @return array<int, string>

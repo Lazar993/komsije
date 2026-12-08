@@ -7,16 +7,21 @@ namespace App\Notifications;
 use App\Models\NeighborBoardPost;
 use App\Models\User;
 use App\Notifications\Channels\FcmChannel;
+use App\Notifications\Concerns\AuthorizesBuildingContentDelivery;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 final class NeighborBoardPostCreatedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesBuildingContentDelivery;
     use Queueable;
 
-    public function __construct(private readonly NeighborBoardPost $post)
+    public function __construct(private readonly NeighborBoardPost $post) {}
+
+    protected function notificationSubject(): NeighborBoardPost
     {
+        return $this->post;
     }
 
     /**

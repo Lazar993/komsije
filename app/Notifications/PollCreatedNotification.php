@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Poll;
+use App\Notifications\Concerns\AuthorizesBuildingContentDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,11 +14,15 @@ use Illuminate\Notifications\Notification;
 
 final class PollCreatedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesBuildingContentDelivery;
     use Queueable;
     use ResolvesChannels;
 
-    public function __construct(private readonly Poll $poll)
+    public function __construct(private readonly Poll $poll) {}
+
+    protected function notificationSubject(): Poll
     {
+        return $this->poll;
     }
 
     /**
@@ -30,7 +35,7 @@ final class PollCreatedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('New poll in your building'))
             ->line(__('A new poll is available in :building.', ['building' => $this->poll->building->name]))
             ->line($this->poll->title)

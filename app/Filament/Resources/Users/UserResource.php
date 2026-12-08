@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Users;
 
 use App\Enums\BuildingRole;
+use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Pages\ViewUser;
-use App\Filament\Concerns\TranslatesFilamentLabels;
 use App\Models\Apartment;
 use App\Models\Building;
 use App\Models\User;
+use App\Services\Business\BuildingAccessService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -26,6 +27,7 @@ use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -42,9 +44,9 @@ class UserResource extends Resource
 
     protected static ?string $model = User::class;
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::Users;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Users;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Administration';
+    protected static string|UnitEnum|null $navigationGroup = 'Administration';
 
     protected static ?string $navigationLabel = 'Users';
 
@@ -97,14 +99,14 @@ class UserResource extends Resource
                     ->label(__('Active'))
                     ->default(true)
                     ->helperText(__('Deactivated users cannot sign in to the portal or admin panel.'))
-                    ->visible(fn (?User $record, \Filament\Schemas\Components\Utilities\Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
+                    ->visible(fn (?User $record, Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
                     ->disabled(fn (?User $record): bool => $record !== null && Auth::id() === $record->getKey()),
                 Select::make('manager_building_ids')
                     ->label(__('Admin buildings'))
                     ->multiple()
                     ->preload()
                     ->searchable()
-                    ->visible(fn (?User $record, \Filament\Schemas\Components\Utilities\Get $get): bool => (Auth::user()?->isSuperAdmin() ?? false)
+                    ->visible(fn (?User $record, Get $get): bool => (Auth::user()?->isSuperAdmin() ?? false)
                         && ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
                     ->options(fn (): array => self::accessibleBuildingOptions()),
                 Select::make('tenant_building_ids')
@@ -112,14 +114,14 @@ class UserResource extends Resource
                     ->multiple()
                     ->preload()
                     ->searchable()
-                    ->visible(fn (?User $record, \Filament\Schemas\Components\Utilities\Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
+                    ->visible(fn (?User $record, Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
                     ->options(fn (): array => self::accessibleBuildingOptions()),
                 Select::make('apartment_ids')
                     ->label(__('Apartments'))
                     ->multiple()
                     ->preload()
                     ->searchable()
-                    ->visible(fn (?User $record, \Filament\Schemas\Components\Utilities\Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
+                    ->visible(fn (?User $record, Get $get): bool => ! (bool) ($get('is_super_admin') ?? $record?->is_super_admin ?? false))
                     ->options(fn (): array => self::accessibleApartmentOptions()),
             ]),
             Section::make(__('Notification preferences'))->schema([
@@ -191,7 +193,11 @@ class UserResource extends Resource
     {
         return $table
             ->recordTitleAttribute('name')
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['buildings', 'apartments']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->with(['buildings', 'apartments'])
+                ->withExists(['buildings as has_effective_building_management' => fn (Builder $buildings): Builder => app(BuildingAccessService::class)
+                    ->constrainCompanyManagement($buildings)
+                    ->where('building_user.role', BuildingRole::PropertyManager->value)]))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('Name'))
@@ -207,7 +213,7 @@ class UserResource extends Resource
                             return 'Super Admin';
                         }
 
-                        return $record->isBuildingAdmin() ? 'Admin' : 'Tenant';
+                        return $record->has_effective_building_management ? 'Admin' : 'Tenant';
                     })
                     ->badge(),
                 TextColumn::make('buildings.name')
@@ -296,7 +302,7 @@ class UserResource extends Resource
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function syncRelationships(User $user, array $data): void
     {
@@ -362,8 +368,8 @@ class UserResource extends Resource
                 return [(int) $building->getKey(), $value];
             });
 
-        $existingKeys = $existing->map(fn (array $pair): string => $pair[0] . '|' . $pair[1])->all();
-        $desiredKeys = $desired->map(fn (array $pair): string => $pair[0] . '|' . $pair[1])->all();
+        $existingKeys = $existing->map(fn (array $pair): string => $pair[0].'|'.$pair[1])->all();
+        $desiredKeys = $desired->map(fn (array $pair): string => $pair[0].'|'.$pair[1])->all();
 
         $toAttach = array_values(array_diff($desiredKeys, $existingKeys));
         $toDetach = array_values(array_diff($existingKeys, $desiredKeys));

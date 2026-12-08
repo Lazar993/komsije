@@ -231,25 +231,11 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return true;
         }
 
-        if ($buildingId === null) {
-            return $this->buildings()
-                ->wherePivot('role', BuildingRole::PropertyManager->value)
-                ->whereIn('buildings.id', app(BuildingAccessService::class)->managementBuildings($this)->select('id'))
-                ->exists();
-        }
+        $access = app(BuildingAccessService::class);
 
-        if (! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
-            return false;
-        }
-
-        if ($this->hasRoleInBuilding('admin', $buildingId)) {
-            return true;
-        }
-
-        return $this->buildings()
-            ->whereKey($buildingId)
-            ->wherePivot('role', BuildingRole::PropertyManager->value)
-            ->exists();
+        return $buildingId === null
+            ? $access->managedBuildingsQuery($this)->exists()
+            : $access->canManageBuilding($this, $buildingId);
     }
 
     public function isTenant(?int $buildingId = null): bool
@@ -275,13 +261,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
      */
     public function managedBuildingIds(): array
     {
-        if ($this->isSuperAdmin()) {
-            return Building::query()->pluck('id')->map(fn ($id): int => (int) $id)->all();
-        }
-
-        return $this->buildings()
-            ->wherePivot('role', BuildingRole::PropertyManager->value)
-            ->whereIn('buildings.id', app(BuildingAccessService::class)->managementBuildings($this)->select('id'))
+        return app(BuildingAccessService::class)->managedBuildingsQuery($this)
             ->pluck('buildings.id')
             ->map(fn ($id): int => (int) $id)
             ->all();
@@ -293,7 +273,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return true;
         }
 
-        return in_array($buildingId, app(BuildingAccessService::class)->accessibleBuildingIds($this), true);
+        return app(BuildingAccessService::class)->canAccessBuilding($this, $buildingId);
     }
 
     public function hasBuildingRole(int $buildingId, BuildingRole $role): bool
@@ -302,8 +282,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             return true;
         }
 
-        if ($role === BuildingRole::PropertyManager && ! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
-            return false;
+        if ($role === BuildingRole::PropertyManager) {
+            return app(BuildingAccessService::class)->canManageBuilding($this, $buildingId);
         }
 
         if ($this->hasRoleInBuilding($role->permissionRoleName(), $buildingId)) {
@@ -344,13 +324,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
 
     public function hasRoleInBuilding(string $role, int $buildingId): bool
     {
-        if ($role === 'admin' && ! app(BuildingAccessService::class)->managementAllowed($this, $buildingId)) {
-            return false;
-        }
-
-        if ($role === 'admin'
-            && Building::query()->whereKey($buildingId)->whereNotNull('company_id')->exists()
-            && ! $this->buildings()->whereKey($buildingId)->wherePivot('role', BuildingRole::PropertyManager->value)->exists()) {
+        if ($role === 'admin' && ! app(BuildingAccessService::class)->canManageBuilding($this, $buildingId)) {
             return false;
         }
 

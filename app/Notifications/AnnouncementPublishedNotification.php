@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Announcement;
+use App\Notifications\Concerns\AuthorizesBuildingContentDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,11 +14,15 @@ use Illuminate\Notifications\Notification;
 
 final class AnnouncementPublishedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesBuildingContentDelivery;
     use Queueable;
     use ResolvesChannels;
 
-    public function __construct(private readonly Announcement $announcement)
+    public function __construct(private readonly Announcement $announcement) {}
+
+    protected function notificationSubject(): Announcement
     {
+        return $this->announcement;
     }
 
     /**
@@ -36,7 +41,7 @@ final class AnnouncementPublishedNotification extends Notification implements Sh
     {
         // Recipients are building tenants; link to the tenant-facing portal
         // route so the email never points at /admin (which 403s for tenants).
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('New building announcement'))
             ->line(__('A new announcement was published in :building.', ['building' => $this->announcement->building->name]))
             ->line($this->announcement->title)

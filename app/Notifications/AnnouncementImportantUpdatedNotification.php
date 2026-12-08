@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Announcement;
+use App\Notifications\Concerns\AuthorizesBuildingContentDelivery;
 use App\Notifications\Concerns\ResolvesChannels;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,11 +14,15 @@ use Illuminate\Notifications\Notification;
 
 final class AnnouncementImportantUpdatedNotification extends Notification implements ShouldQueue
 {
+    use AuthorizesBuildingContentDelivery;
     use Queueable;
     use ResolvesChannels;
 
-    public function __construct(private readonly Announcement $announcement)
+    public function __construct(private readonly Announcement $announcement) {}
+
+    protected function notificationSubject(): Announcement
     {
+        return $this->announcement;
     }
 
     /**
@@ -34,7 +39,7 @@ final class AnnouncementImportantUpdatedNotification extends Notification implem
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject(__('Important announcement updated'))
             ->line(__('The important announcement ":title" was updated in :building.', [
                 'title' => $this->announcement->title,

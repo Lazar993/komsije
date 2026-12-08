@@ -30,22 +30,31 @@ use App\Policies\PollPolicy;
 use App\Policies\TicketPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VendorPolicy;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 final class AuthServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->callAfterResolving(GateContract::class, static function (GateContract $gate): void {
+            $gate->before(static function ($user, string $ability, array $arguments): ?bool {
+                $subject = $arguments[0] ?? null;
+                $companySubject = $subject instanceof Company || $subject instanceof CompanyMembership
+                    || in_array($subject, [Company::class, CompanyMembership::class], true);
+
+                if ($companySubject && (! $user->isActive() || in_array($ability, ['delete', 'deleteAny', 'forceDelete', 'forceDeleteAny'], true))) {
+                    return false;
+                }
+
+                return $user->isSuperAdmin() ? true : null;
+            });
+        });
+    }
+
     public function boot(): void
     {
-        Gate::before(static function ($user, string $ability, array $arguments): ?bool {
-            $subject = $arguments[0] ?? null;
-            if (! $user->isActive() && ($subject instanceof Company || $subject instanceof CompanyMembership || in_array($subject, [Company::class, CompanyMembership::class], true))) {
-                return false;
-            }
-
-            return $user->isSuperAdmin() ? true : null;
-        });
-
         Gate::policy(Building::class, BuildingPolicy::class);
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(CompanyMembership::class, CompanyMembershipPolicy::class);

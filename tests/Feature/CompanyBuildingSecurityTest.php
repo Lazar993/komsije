@@ -217,9 +217,15 @@ final class CompanyBuildingSecurityTest extends TestCase
 
         $this->actingAs($manager)->withSession(['current_building_id' => $building->id])
             ->get(route('portal.tickets.attachments.download', [$ticket, $attachment]))->assertOk();
-        $membership->update(['status' => CompanyMembershipStatus::Inactive]);
         Sanctum::actingAs($manager);
+        $this->getJson(route('api.tickets.attachments.download', [$ticket, $attachment]))->assertOk();
+        $response = $this->getJson('/api/tickets/'.$ticket->id.'?building_id='.$building->id)->assertOk();
+        $this->assertSame(route('api.tickets.attachments.download', [$ticket, $attachment]), $response->json('data.attachments.0.url'));
+        $building->users()->attach($manager, ['role' => BuildingRole::Tenant->value]);
+        $membership->update(['status' => CompanyMembershipStatus::Inactive]);
         $this->getJson(route('api.tickets.attachments.download', [$ticket, $attachment]))->assertForbidden();
+        $this->actingAs($manager)->withSession(['current_building_id' => $building->id])
+            ->get(route('portal.tickets.attachments.download', [$ticket, $attachment]))->assertForbidden();
     }
 
     public function test_new_ticket_attachments_are_private(): void

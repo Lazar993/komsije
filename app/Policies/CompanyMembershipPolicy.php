@@ -40,4 +40,19 @@ final class CompanyMembershipPolicy
     {
         return false;
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return false;
+    }
+
+    public function forceDelete(User $user, CompanyMembership $membership): bool
+    {
+        return false;
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return false;
+    }
 }

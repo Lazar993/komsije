@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Models\Announcement;
 use App\Models\Building;
+use App\Models\NeighborBoardPost;
+use App\Models\Poll;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\Notifications\NotificationPresenter;
@@ -44,28 +46,44 @@ final class NotificationFeedService
 
     private function canView(User $user, Building $building, DatabaseNotification $notification): bool
     {
-        if ($building->company_id === null || $user->isBuildingAdmin((int) $building->getKey())) {
+        if ($building->company_id === null) {
             return true;
         }
 
         $data = $notification->data ?? [];
         $type = (string) ($data['type'] ?? '');
-        if (str_starts_with($type, 'building_')) {
-            return false;
+        if (in_array($type, ['building_trial_reminder', 'building_suspended', 'building_activated', 'building_join_request_created'], true)) {
+            return $user->isBuildingAdmin((int) $building->getKey());
         }
 
-        if (isset($data['ticket_id'])) {
-            $ticket = Ticket::query()->where('building_id', $building->getKey())->find($data['ticket_id']);
+        if (in_array($type, ['ticket_created', 'ticket_assigned', 'ticket_commented', 'ticket_resolved', 'ticket_status_changed', 'public_ticket_created'], true)) {
+            $ticket = Ticket::query()->where('building_id', $building->getKey())->find($data['ticket_id'] ?? null);
 
-            return $ticket !== null && Gate::forUser($user)->allows('view', $ticket);
+            return $ticket !== null
+                && ($type !== 'ticket_created' || $user->isBuildingAdmin((int) $building->getKey()))
+                && Gate::forUser($user)->allows('view', $ticket);
         }
 
-        if (isset($data['announcement_id'])) {
-            $announcement = Announcement::query()->where('building_id', $building->getKey())->find($data['announcement_id']);
+        if (in_array($type, ['announcement_created', 'announcement_published', 'announcement_important_updated'], true)) {
+            $announcement = Announcement::query()->where('building_id', $building->getKey())->find($data['announcement_id'] ?? null);
 
-            return $announcement !== null && Gate::forUser($user)->allows('view', $announcement);
+            return $announcement !== null
+                && ($type !== 'announcement_created' || $user->isBuildingAdmin((int) $building->getKey()))
+                && Gate::forUser($user)->allows('view', $announcement);
         }
 
-        return true;
+        if (in_array($type, ['poll_created', 'poll_closed', 'poll_ending_soon'], true)) {
+            $poll = Poll::query()->where('building_id', $building->getKey())->find($data['poll_id'] ?? null);
+
+            return $poll !== null && Gate::forUser($user)->allows('view', $poll);
+        }
+
+        if ($type === 'neighbor_board_post_created') {
+            $post = NeighborBoardPost::query()->where('building_id', $building->getKey())->find($data['post_id'] ?? null);
+
+            return $post !== null && Gate::forUser($user)->allows('view', $post);
+        }
+
+        return false;
     }
 }

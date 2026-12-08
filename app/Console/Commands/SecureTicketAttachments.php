@@ -48,25 +48,28 @@ final class SecureTicketAttachments extends Command
             $attachment->forceFill(['disk' => 'local'])->save();
         });
 
-        if ($this->option('remove-public')) {
-            TicketAttachment::query()->where('disk', 'local')->orderBy('id')->each(function (TicketAttachment $attachment) use ($public, $private): void {
-                $path = $attachment->path;
-                if (! $public->exists($path)) {
-                    return;
-                }
+        TicketAttachment::query()->where('disk', 'local')->orderBy('id')->each(function (TicketAttachment $attachment) use ($public, $private): void {
+            $path = $attachment->path;
+            $this->assertTicketPath($attachment);
+            $privateHash = $this->fileHash($private, $path);
 
-                $this->assertTicketPath($attachment);
+            if (! $public->exists($path)) {
+                return;
+            }
 
-                if (TicketAttachment::query()->where('disk', 'public')->where('path', $path)->exists()
-                    || $this->fileHash($public, $path) !== $this->fileHash($private, $path)) {
-                    throw new RuntimeException("Cannot safely remove public attachment: {$path}");
-                }
+            if (TicketAttachment::query()->where('disk', 'public')->where('path', $path)->exists()
+                || $this->fileHash($public, $path) !== $privateHash) {
+                throw new RuntimeException("Attachment verification failed: {$path}");
+            }
 
+            if ($this->option('remove-public')) {
                 if (! $public->delete($path)) {
                     throw new RuntimeException("Cannot remove public attachment: {$path}");
                 }
-            });
-        } else {
+            }
+        });
+
+        if (! $this->option('remove-public')) {
             $this->warn('Public copies remain accessible until they are blocked and removed.');
         }
 

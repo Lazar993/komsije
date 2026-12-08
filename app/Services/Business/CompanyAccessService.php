@@ -38,11 +38,17 @@ final class CompanyAccessService
 
     public function canAdministerCompany(User $user, ?Company $company): bool
     {
-        if (! $this->canAccessCompany($user, $company)) {
+        if (! $user->isActive() || $company === null || ! $company->exists) {
             return false;
         }
 
-        return $user->isSuperAdmin() || $this->effectiveMembership($user)?->role === CompanyRole::Admin;
+        if ($user->isSuperAdmin()) {
+            return Company::query()->whereKey($company->getKey())->exists();
+        }
+
+        $membership = $this->effectiveMembership($user);
+
+        return $membership?->company_id === $company->getKey() && $membership->role === CompanyRole::Admin;
     }
 
     public function canAccessPortfolioBuilding(User $user, Company $company, Building $building): bool
