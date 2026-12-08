@@ -27,7 +27,9 @@ Production-ready SaaS foundation for residential building management built with 
 
 Company ownership is nullable and does not itself grant building access. Managing a company-owned building requires a building manager assignment and an active membership in its active owning company; tenant and independent-building access remain separate. Application authorization denies hard and bulk deletion of companies and memberships, including for super admins. At the database level, deleting a company removes its memberships and unlinks its buildings, but preserves users and buildings.
 
-Temporary membership suspension blocks company-building management without removing assignments; reactivation may restore access to those assignments. Permanent departure or transfer to another company must revoke the relevant manager assignments and synchronize building-scoped Spatie roles while preserving tenant roles and historical records. These mutation workflows are deferred to Phases 5 and 6; do not treat suspension alone as a permanent departure or transfer. Company management workflows and billing are not yet implemented.
+Active platform super admins can manage companies in the existing admin panel. They can add existing eligible users and associate standalone, non-archived buildings only after all assigned managers have active memberships in that company. Company suspension preserves memberships, assignments and building subscription status; company-level operations and building association are audited. No transfers, detachments or permanent removals are provided.
+
+Temporary membership suspension blocks company-building management without removing assignments; reactivation may restore access to those assignments. Permanent departure or transfer to another company must revoke the relevant manager assignments and synchronize building-scoped Spatie roles while preserving tenant roles and historical records. These mutation workflows are deferred to Phases 5 and 6; do not treat suspension alone as a permanent departure or transfer. Company billing is not yet implemented.
 
 ### Securing existing ticket attachments
 

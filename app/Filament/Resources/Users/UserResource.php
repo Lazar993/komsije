@@ -159,6 +159,18 @@ class UserResource extends Resource
                 ->label(__('Name')),
             TextEntry::make('email')
                 ->label(__('Email')),
+            TextEntry::make('companyMembership.company.name')
+                ->label(__('Company'))
+                ->placeholder('-')
+                ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
+            TextEntry::make('companyMembership.role')
+                ->label(__('Company role'))
+                ->formatStateUsing(fn ($state): string => $state?->label() ?? '-')
+                ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
+            TextEntry::make('companyMembership.status')
+                ->label(__('Membership status'))
+                ->formatStateUsing(fn ($state): string => $state?->label() ?? '-')
+                ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
             IconEntry::make('is_super_admin')
                 ->label(__('Super Admin'))
                 ->boolean(),
@@ -195,6 +207,7 @@ class UserResource extends Resource
             ->recordTitleAttribute('name')
             ->modifyQueryUsing(fn (Builder $query): Builder => $query
                 ->with(['buildings', 'apartments'])
+                ->when(Auth::user()?->isSuperAdmin(), fn (Builder $users): Builder => $users->with('companyMembership.company'))
                 ->withExists(['buildings as has_effective_building_management' => fn (Builder $buildings): Builder => app(BuildingAccessService::class)
                     ->constrainCompanyManagement($buildings)
                     ->where('building_user.role', BuildingRole::PropertyManager->value)]))
@@ -206,6 +219,10 @@ class UserResource extends Resource
                 TextColumn::make('email')
                     ->label(__('Email'))
                     ->searchable(),
+                TextColumn::make('companyMembership.company.name')
+                    ->label(__('Company'))
+                    ->placeholder('-')
+                    ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
                 TextColumn::make('access_role')
                     ->label(__('Role'))
                     ->state(function (User $record): string {

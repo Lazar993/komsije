@@ -16,6 +16,7 @@ enum BuildingAuditAction: string
     case Activated = 'activated';
     case Archived = 'archived';
     case ManagerChanged = 'manager_changed';
+    case CompanyAssociated = 'company_associated';
 
     public function label(): string
     {
@@ -30,6 +31,7 @@ enum BuildingAuditAction: string
             self::Activated => __('Building activated'),
             self::Archived => __('Building archived'),
             self::ManagerChanged => __('Manager changed'),
+            self::CompanyAssociated => __('Company associated'),
         };
     }
 
@@ -43,6 +45,7 @@ enum BuildingAuditAction: string
             self::Activated => 'heroicon-o-check-badge',
             self::Archived => 'heroicon-o-archive-box',
             self::ManagerChanged => 'heroicon-o-user-group',
+            self::CompanyAssociated => 'heroicon-o-building-office',
         };
     }
 

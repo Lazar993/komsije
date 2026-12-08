@@ -90,6 +90,10 @@ class BuildingResource extends Resource
                     ->label(__('Name')),
                 TextEntry::make('address')
                     ->label(__('Address')),
+                TextEntry::make('company.name')
+                    ->label(__('Company'))
+                    ->placeholder('-')
+                    ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
                 TextEntry::make('billing_customer_reference')
                     ->label(__('Billing reference'))
                     ->placeholder('-')
@@ -201,7 +205,9 @@ class BuildingResource extends Resource
     {
         return $table
             ->recordTitleAttribute('name')
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('managers')->withCount(['apartments', 'tickets']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('managers')
+                ->when(Auth::user()?->isSuperAdmin(), fn (Builder $buildings): Builder => $buildings->with('company'))
+                ->withCount(['apartments', 'tickets']))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('Name'))
@@ -211,6 +217,10 @@ class BuildingResource extends Resource
                     ->label(__('Address'))
                     ->searchable()
                     ->toggleable(),
+                TextColumn::make('company.name')
+                    ->label(__('Company'))
+                    ->placeholder('-')
+                    ->visible(fn (): bool => Auth::user()?->isSuperAdmin() ?? false),
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge()
